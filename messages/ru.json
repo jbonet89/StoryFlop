@@ -121,6 +121,7 @@
     "historyOriginalSource": "Оригинальная статья Джеймса Греннинга"
   },
   "Room": {
+    "participantCount": "{count, plural, one {# участник} few {# участника} many {# участников} other {# участника}}",
     "proposeImprovement": "Предложить улучшение",
     "opensNewTab": "открывается в новой вкладке"
   },

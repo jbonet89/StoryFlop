@@ -140,6 +140,7 @@
     "cardsRevealed": "Karten aufgedeckt",
     "chooseTask": "Aufgabe auswählen, um zu beginnen",
     "observerDot": "{name}: Beobachter",
+    "participantCount": "{count} Teilnehmer",
     "actionFailed": "Die Aktion konnte nicht abgeschlossen werden.",
     "reactionFailed": "Die Reaktion konnte nicht gesendet werden.",
     "deleteTaskConfirm": "Diese Aufgabe löschen? Runden, Stimmen und Verlauf werden ebenfalls gelöscht. Dies kann nicht rückgängig gemacht werden.",

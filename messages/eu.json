@@ -140,6 +140,7 @@
     "cardsRevealed": "Kartak agerian",
     "chooseTask": "Aukeratu zeregin bat hasteko",
     "observerDot": "{name}: behatzailea",
+    "participantCount": "{count} parte-hartzaile",
     "actionFailed": "Ezin izan da ekintza osatu.",
     "reactionFailed": "Ezin izan da erreakzioa bidali.",
     "deleteTaskConfirm": "Zeregin hau ezabatu? Bere txandak, botoak eta historia ere ezabatuko dira. Ekintza ezin da desegin.",

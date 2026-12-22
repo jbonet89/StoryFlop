@@ -121,6 +121,7 @@
     "historyOriginalSource": "Articolo originale di James Grenning"
   },
   "Room": {
+    "participantCount": "{count} partecipanti",
     "proposeImprovement": "Proponi un miglioramento",
     "opensNewTab": "si apre in una nuova scheda"
   },

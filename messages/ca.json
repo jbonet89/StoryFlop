@@ -237,6 +237,7 @@
     "cardsRevealed": "Cartes destapades",
     "chooseTask": "Tria una tasca per començar",
     "observerDot": "{name}: observador",
+    "participantCount": "{count} participants",
     "actionFailed": "No s’ha pogut completar l’acció.",
     "reactionFailed": "No s’ha pogut enviar la reacció.",
     "deleteTaskConfirm": "Vols eliminar aquesta tasca? També se n’eliminaran les rondes, els vots i l’historial. Aquesta acció no es pot desfer.",

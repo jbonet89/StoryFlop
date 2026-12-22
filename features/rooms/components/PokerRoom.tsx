@@ -36,6 +36,7 @@ import { TaskDetailDrawer, type TaskDetailMode } from "@/features/room/component
 import { MemberProfileDialog } from "@/features/room/components/MemberProfileDialog";
 import { ParticipantManagementDialog } from "@/features/room/components/ParticipantManagementDialog";
 import { FeedbackMenuLink } from "@/components/FeedbackMenuLink";
+import { FeltVoteProgress, FELT_CARD_LIMIT } from "@/features/room/components/FeltVoteProgress";
 
 export function PokerRoom({ snapshot, code, realtimeStatus }: { snapshot: RoomSnapshot; code: string; realtimeStatus: RealtimeStatus }) {
   const t = useTranslations("Room");
@@ -161,6 +162,7 @@ export function PokerRoom({ snapshot, code, realtimeStatus }: { snapshot: RoomSn
   }, []);
   const removeAnimation = useCallback((eventId: string) => setAnimations(current => removeReactionAnimation(current, eventId)), []);
   const statusText = activeRound?.status === "voting" ? (votingProgress.hasVoters ? t("progress", { voted: votingProgress.votedCount, total: votingProgress.voterCount }) : t("noVoters")) : activeRound?.status === "revealed" ? t("cardsRevealed") : t("chooseTask");
+  const showCounterAsStatus = members.length > FELT_CARD_LIMIT && activeRound?.status === "voting" && votingProgress.hasVoters;
   const inspectedTask = snapshot.tasks.find(task => task.id === inspectedTaskId);
   async function deleteTask(taskId: string) {
     if (!confirm(t("deleteTaskConfirm"))) return;
@@ -184,7 +186,7 @@ export function PokerRoom({ snapshot, code, realtimeStatus }: { snapshot: RoomSn
             <RoundResults votes={currentVotes} participations={currentParticipation} />
           </motion.div>}
         </AnimatePresence>
-        <div ref={tableRef} className={`poker-table player-count-${Math.min(members.length, 12)} ${activeRound?.status === "revealed" ? "has-round-results" : ""}`}><div className="felt"><div className="felt-ring"><span>{activeRound?.status === "revealed" ? t("results") : activeRound ? t("votingInProgress") : t("brand")}</span><strong>{statusText}</strong><div className="felt-dots">{members.map(member => { const participation = currentParticipation.find(item => item.member_id === member.id); const mode = getMemberRoundMode(member, participation); return <i key={member.id} className={mode === "observer" ? "observer" : participation?.has_voted ? "done" : ""} title={mode === "observer" ? t("observerDot", { name: member.display_name }) : undefined} />; })}</div></div></div>
+        <div ref={tableRef} className={`poker-table player-count-${Math.min(members.length, 12)} ${activeRound?.status === "revealed" ? "has-round-results" : ""}`}><div className="felt"><div className="felt-ring"><span>{activeRound?.status === "revealed" ? t("results") : activeRound ? t("votingInProgress") : t("brand")}</span>{!showCounterAsStatus && <strong>{statusText}</strong>}<FeltVoteProgress members={members} participations={currentParticipation} progress={votingProgress} roundActive={Boolean(activeRound)} /></div></div>
           <div className="seat-grid">{members.slice(0, 12).map((member, index) => { const participation = currentParticipation.find(item => item.member_id === member.id); return <PlayerSeat key={member.id} member={member} position={positions[index]} compact={members.length > 8} isMe={member.id === snapshot.me.id} online={member.id === snapshot.me.id || presence.onlineIds.has(member.id)} participationMode={getMemberRoundMode(member, participation)} roundActive={Boolean(activeRound)} voted={participation?.has_voted ?? false} vote={currentVotes.find(vote => vote.member_id === member.id)} revealed={activeRound?.status === "revealed"} onReact={(emoji, scale) => void react(member.id, emoji, scale)} onEditProfile={() => setProfileOpen(true)} />; })}</div>
         </div>
         <RoundHistory rounds={snapshot.rounds} tasks={snapshot.tasks} members={snapshot.memberDirectory} participations={snapshot.participations} votes={snapshot.votes} />

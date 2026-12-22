@@ -1,13 +1,16 @@
 import { expect, test, type Page } from "@playwright/test";
 
 // All Auth, REST and WebSocket traffic is intercepted: no production writes.
-async function mockRoom(page: Page, realtime = false) {
+async function mockRoom(page: Page, realtime = false, memberCount = 3) {
   const now = new Date().toISOString();
   const room = { id: "room-test", code: "ABCDEFGH", name: "Recovery test", status: "open", owner_user_id: "user-a", deck: ["1", "3", "5", "8"], created_at: now, updated_at: now, last_activity_at: now };
-  const members = ["a", "b", "c"].map((id, index) => ({ id, room_id: room.id, user_id: `user-${id}`, display_name: ["Ana", "Berto", "GlamingObserver"][index], avatar_key: "🦩", role: index ? "participant" : "host", default_participation_mode: index === 2 ? "observer" : "voter", joined_at: now, is_kicked: false }));
+  const members = Array.from({ length: memberCount }, (_, index) => {
+    const id = String.fromCharCode(97 + index);
+    return { id, room_id: room.id, user_id: `user-${id}`, display_name: ["Ana", "Berto", memberCount === 3 ? "GlamingObserver" : "Carla"][index] ?? `Jugador ${index + 1}`, avatar_key: "🦩", role: index ? "participant" : "host", default_participation_mode: memberCount === 3 && index === 2 ? "observer" : "voter", joined_at: now, is_kicked: false };
+  });
   const task = { id: "task-test", room_id: room.id, title: "Test story", description: null, task_url: null, status: "voting", sort_order: 1, created_at: now, updated_at: now };
   const round = { id: "round-test", room_id: room.id, task_id: task.id, status: "voting", round_number: 1, created_at: now, revealed_at: null };
-  const participations = members.map(member => ({ room_id: room.id, round_id: round.id, member_id: member.id, participation_mode: member.default_participation_mode, has_voted: member.id !== "c", voted_at: now, created_at: now, updated_at: now }));
+  const participations = members.map(member => ({ room_id: room.id, round_id: round.id, member_id: member.id, participation_mode: member.default_participation_mode, has_voted: member.id === "a" || member.id === "b", voted_at: now, created_at: now, updated_at: now }));
   const votes = members.slice(0, 2).map(member => ({ id: `vote-${member.id}`, room_id: room.id, round_id: round.id, member_id: member.id, value: "5", created_at: now, updated_at: now }));
   const user = { id: "user-a", aud: "authenticated", role: "authenticated", email: "", app_metadata: {}, user_metadata: {}, identities: [], created_at: now, is_anonymous: true };
   const token = `${Buffer.from(JSON.stringify({ alg: "HS256", typ: "JWT" })).toString("base64url")}.${Buffer.from(JSON.stringify({ sub: user.id, exp: Math.floor(Date.now() / 1000) + 3600 })).toString("base64url")}.test`;
@@ -40,7 +43,7 @@ async function mockRoom(page: Page, realtime = false) {
         send("phx_reply", { status: "ok", response: { postgres_changes: changes } }, ref);
         if (topic.includes("presence:")) {
           setPresence = ids => send("presence_state", Object.fromEntries(ids.map(id => [id, { metas: [{ phx_ref: `ref-${id}`, member_id: id }] }])));
-          setPresence(["a", "b", "c"]);
+          setPresence(members.map(member => member.id));
         }
         if (topic.includes("room-data:")) {
           emitParticipation = record => send("postgres_changes", { ids: [3], data: { schema: "public", table: "round_participation", type: "UPDATE", record, old_record: {}, columns: [], commit_timestamp: now } });
@@ -53,7 +56,7 @@ async function mockRoom(page: Page, realtime = false) {
     });
   });
   await page.goto("/sala/ABCDEFGH");
-  await expect(page.locator("[data-player-id]")).toHaveCount(3);
+  await expect(page.locator("[data-player-id]")).toHaveCount(Math.min(memberCount, 12));
   return { members, participations, votes, round, get tracks() { return tracks; }, get userRequests() { return userRequests; }, get roomRequests() { return roomRequests; }, failRoomRealtime: () => failRoomRealtime(), restoreRoomRealtime: () => { roomRealtimeAvailable = true; }, setPresence: (ids: string[]) => setPresence(ids), emitParticipation: (record: typeof participations[number]) => emitParticipation(record) };
 }
 
@@ -221,4 +224,54 @@ test("charges a reaction to its maximum size in 1.5 seconds", async ({ page }) =
   await page.mouse.up();
   const charged = page.locator('.reaction-effect[data-emoji="🐒"][data-scale="3.00"]');
   await expect(charged).toHaveCount(1);
+});
+
+test("shows small playing cards for small tables", async ({ page }, testInfo) => {
+  const state = await mockRoom(page, true);
+  await expect(page.locator(".connection.en_directo")).toHaveCount(1);
+  await expect(page.locator(".felt-card")).toHaveCount(3);
+  await expect(page.locator(".felt-card.done")).toHaveCount(2);
+  await expect(page.locator(".felt-card.observer")).toHaveCount(1);
+  await page.locator(".felt").screenshot({ path: `outputs/voting-cards-3-${testInfo.project.name}.png` });
+  state.emitParticipation({ ...state.participations[1], has_voted: false });
+  await expect(page.locator(".felt-card.done")).toHaveCount(1);
+});
+
+test("keeps eight cards as the compact limit", async ({ page }, testInfo) => {
+  await mockRoom(page, true, 8);
+  await expect(page.locator(".felt-card")).toHaveCount(8);
+  await expect(page.locator(".felt-card.done")).toHaveCount(2);
+  await expect(page.locator(".felt-counter")).toHaveCount(0);
+  await page.locator(".felt").screenshot({ path: `outputs/voting-cards-8-${testInfo.project.name}.png` });
+});
+
+test("rolls the voting count for 15 players and excludes observers", async ({ page }, testInfo) => {
+  const state = await mockRoom(page, true, 15);
+  await expect(page.locator(".connection.en_directo")).toHaveCount(1);
+  const indicator = page.locator(".felt-counter");
+  await expect(indicator).toHaveAttribute("data-voted", "2");
+  await expect(indicator).toHaveAttribute("data-total", "15");
+  await expect(page.locator(".felt-card")).toHaveCount(0);
+  await page.locator(".felt").screenshot({ path: `outputs/voting-counter-15-${testInfo.project.name}.png` });
+  state.participations[2].has_voted = true;
+  state.emitParticipation(state.participations[2]);
+  await expect(indicator).toHaveAttribute("data-voted", "3");
+  await expect(indicator.locator(".felt-counter-value")).toHaveCount(1);
+  await expect(indicator.locator(".felt-counter-value")).toHaveText("3");
+  state.participations[14].participation_mode = "observer";
+  state.emitParticipation(state.participations[14]);
+  await expect(indicator).toHaveAttribute("data-total", "14");
+  await expect(indicator.locator(".felt-counter-total")).toHaveText("14");
+  await reveal(page);
+  await expect(page.locator(".felt-ring").getByText("Cartas reveladas", { exact: true })).toBeVisible();
+  await expect(indicator).toHaveAttribute("data-total", "14");
+});
+
+test("keeps the count readable with reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const state = await mockRoom(page, true, 15);
+  await expect(page.locator(".connection.en_directo")).toHaveCount(1);
+  state.emitParticipation({ ...state.participations[2], has_voted: true });
+  await expect(page.locator(".felt-counter-value")).toHaveText("3");
+  await expect(page.locator(".felt-counter-value")).toHaveCount(1);
 });

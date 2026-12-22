@@ -237,6 +237,7 @@
     "cardsRevealed": "Cartas reveladas",
     "chooseTask": "Escolha uma tarefa para começar",
     "observerDot": "{name}: observador",
+    "participantCount": "{count} participantes",
     "actionFailed": "Não foi possível concluir a ação.",
     "reactionFailed": "Não foi possível enviar a reação.",
     "deleteTaskConfirm": "Eliminar esta tarefa? As suas rondas, votos e histórico também serão eliminados. Esta ação não pode ser desfeita.",
