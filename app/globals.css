@@ -172,6 +172,32 @@ label { display:block;font-size:12px;font-weight:750;margin:15px 0;color:#394540
 .participation-badge.pending-vote { border-color:#f3bf82;background:#fff0dc;color:#9a480b; }
 .participation-badge.has-voted { border-color:#8ecba7;background:#dcf4e5;color:#176039; }
 .player-seat.observer .seat-main { border-color:#d8d0ea;background:rgba(251,249,255,.97); }
+/* Raised player avatars and connection state */
+.player-avatar-emoji { position:absolute;left:50%;top:50%;font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;font-size:30px;line-height:1;transform:translate(-50%,-50%) translate(0,-7px) rotate(-10deg);filter:drop-shadow(0 2px 2px rgba(18,34,27,.16)); }
+.player-seat.compact .player-avatar-emoji { font-size:26px;transform:translate(-50%,-50%) translate(0,-5px) rotate(-10deg); }
+.player-avatar i { z-index:2; }
+.player-avatar i.offline { display:grid;place-items:center;top:-7px;right:-7px;bottom:auto;width:20px;height:20px;border-radius:7px;border:1.5px solid #fff;background:#66716d;color:white;box-shadow:0 2px 5px rgba(25,45,37,.16); }
+.seat-role-badge { display:none;position:absolute;right:8px;top:-9px;min-width:17px;height:17px;place-items:center;border:1px solid #efd08b;border-radius:5px;background:#fff2cf;color:#9a6510; }
+.seat-role-badge.host { display:grid;left:0;right:auto;top:0;width:20px;height:20px;transform:translate(-50%,-50%);z-index:4; }
+.seat-role-badge.host svg { width:13px;height:13px; }
+.seat-role-badge.collaborator { border-color:#a6c8b7;background:#e8f4ec;color:#267058; }
+.player-seat.compact .seat-role-badge,.player-seat.disconnected .seat-role-badge { display:grid; }
+.player-seat.disconnected .seat-main { background:#ebecea;border-color:#cdd0cd;box-shadow:0 4px 11px rgba(25,45,37,.08); }
+.player-seat.disconnected .player-avatar { background:#dddfdc; }
+.player-seat.disconnected .player-avatar-emoji { filter:grayscale(1) brightness(.93) drop-shadow(0 2px 2px rgba(18,34,27,.14)); }
+.player-seat.disconnected .player-meta strong { color:#4d5852; }
+.player-seat.disconnected .player-meta em { color:#616b65; }
+.player-seat.disconnected .participation-badge { background:#edf0ed;border-color:#c9ceca;color:#57635c; }
+.player-seat.disconnected .vote-card { filter:grayscale(1); }
+@media (max-width:1000px) {
+  .seat-role-badge { display:grid; }
+}
+@media (max-width:760px) {
+  .player-avatar-emoji { font-size:27px;transform:translate(-50%,-50%) translate(0,-6px) rotate(-10deg); }
+  .player-seat.compact .player-avatar-emoji { font-size:25px; }
+  .player-avatar i.offline { width:17px;height:17px;top:-6px;right:-6px;border-radius:6px; }
+  .player-avatar i.offline svg { width:10px;height:10px; }
+}
 .felt-cards { display:flex;align-items:center;justify-content:center;gap:5px;min-height:20px; }
 .felt-card { position:relative;display:grid;place-items:center;flex:none;width:13px;height:19px;border:1px solid rgba(255,255,255,.75);border-radius:3px;background:rgba(255,255,255,.04); }
 .felt-card::after { content:"";position:absolute;inset:1.5px;border:1px solid currentColor;border-radius:1.5px;color:rgba(255,255,255,.36); }

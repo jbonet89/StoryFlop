@@ -133,13 +133,30 @@ for (const scenario of ["different", "pending", "reduced-motion"]) {
 
 test("presence syncs leave/rejoin and reannounces after resume; votes update over WebSocket", async ({ page }) => {
   const state = await mockRoom(page, true);
-  const connected = page.locator('[data-player-id="b"] .player-avatar i');
+  const participant = page.locator('[data-player-id="b"]');
+  const connected = participant.locator(".player-avatar i");
+  const host = page.locator('[data-player-id="a"]');
+  const crown = host.locator(".seat-role-badge.host");
+  await expect(crown).toBeVisible();
+  await expect(crown).toHaveAttribute("title", "Organizador");
+  await expect(host.locator(".player-meta em")).toHaveText("Conectado");
+  const cardBox = await host.locator(".seat-main").boundingBox();
+  const crownBox = await crown.boundingBox();
+  expect(cardBox).toBeTruthy();
+  expect(crownBox).toBeTruthy();
+  expect(Math.abs(crownBox!.x + crownBox!.width / 2 - cardBox!.x)).toBeLessThan(2);
+  expect(Math.abs(crownBox!.y + crownBox!.height / 2 - cardBox!.y)).toBeLessThan(2);
   await expect(connected).toHaveClass("online");
   await expect.poll(() => state.tracks).toBeGreaterThan(0);
   state.setPresence(["a", "c"]);
   await expect(connected).toHaveClass("offline");
+  await expect(connected.locator("svg")).toHaveCount(1);
+  await expect(participant).toHaveClass(/disconnected/);
+  await expect(participant.locator(".player-meta em")).toHaveText("Desconectado");
   state.setPresence(["a", "b", "c"]);
   await expect(connected).toHaveClass("online");
+  await expect(connected.locator("svg")).toHaveCount(0);
+  await expect(participant).not.toHaveClass(/disconnected/);
   const before = state.tracks;
   await resume(page);
   await expect.poll(() => state.tracks).toBeGreaterThan(before);
