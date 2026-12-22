@@ -11,14 +11,22 @@ async function mockRoom(page: Page, realtime = false) {
   const votes = members.slice(0, 2).map(member => ({ id: `vote-${member.id}`, room_id: room.id, round_id: round.id, member_id: member.id, value: "5", created_at: now, updated_at: now }));
   const user = { id: "user-a", aud: "authenticated", role: "authenticated", email: "", app_metadata: {}, user_metadata: {}, identities: [], created_at: now, is_anonymous: true };
   const token = `${Buffer.from(JSON.stringify({ alg: "HS256", typ: "JWT" })).toString("base64url")}.${Buffer.from(JSON.stringify({ sub: user.id, exp: Math.floor(Date.now() / 1000) + 3600 })).toString("base64url")}.test`;
-  await page.route("**/auth/v1/**", route => route.fulfill({ json: route.request().url().includes("/user") ? user : { access_token: token, refresh_token: "test-refresh", token_type: "bearer", expires_in: 3600, user } }));
+  let userRequests = 0;
+  let roomRequests = 0;
+  await page.route("**/auth/v1/**", route => {
+    if (route.request().url().includes("/user")) userRequests++;
+    return route.fulfill({ json: route.request().url().includes("/user") ? user : { access_token: token, refresh_token: "test-refresh", token_type: "bearer", expires_in: 3600, user } });
+  });
   await page.route("**/rest/v1/**", route => {
     const path = new URL(route.request().url()).pathname.split("/rest/v1/")[1];
+    if (path === "rooms") roomRequests++;
     if (path === "rpc/reveal_round") { round.status = "revealed"; task.status = "revealed"; }
     const tables: Record<string, unknown> = { rooms: room, room_members: members.filter(member => !member.is_kicked), tasks: [task], rounds: [round], round_participation: participations, votes: round.status === "revealed" ? votes : votes.slice(0, 1), task_estimate_changes: [] };
     return route.fulfill({ json: tables[path] ?? null });
   });
   let tracks = 0;
+  let roomRealtimeAvailable = true;
+  let failRoomRealtime = () => {};
   let setPresence: (ids: string[]) => void = () => {};
   let emitParticipation: (record: typeof participations[number]) => void = () => {};
   await page.routeWebSocket("**/realtime/**", socket => {
@@ -27,13 +35,17 @@ async function mockRoom(page: Page, realtime = false) {
       const [joinRef, ref, topic, event, payload] = JSON.parse(message);
       const send = (event: string, payload: unknown, responseRef: string | null = null) => socket.send(JSON.stringify([joinRef, responseRef, topic, event, payload]));
       if (event === "phx_join") {
+        if (topic.includes("room-data:") && !roomRealtimeAvailable) return;
         const changes = (payload.config?.postgres_changes ?? []).map((change: object, id: number) => ({ ...change, id }));
         send("phx_reply", { status: "ok", response: { postgres_changes: changes } }, ref);
         if (topic.includes("presence:")) {
           setPresence = ids => send("presence_state", Object.fromEntries(ids.map(id => [id, { metas: [{ phx_ref: `ref-${id}`, member_id: id }] }])));
           setPresence(["a", "b", "c"]);
         }
-        if (topic.includes("room-data:")) emitParticipation = record => send("postgres_changes", { ids: [3], data: { schema: "public", table: "round_participation", type: "UPDATE", record, old_record: {}, columns: [], commit_timestamp: now } });
+        if (topic.includes("room-data:")) {
+          emitParticipation = record => send("postgres_changes", { ids: [3], data: { schema: "public", table: "round_participation", type: "UPDATE", record, old_record: {}, columns: [], commit_timestamp: now } });
+          failRoomRealtime = () => { roomRealtimeAvailable = false; send("phx_error", {}); };
+        }
       } else if (event === "presence") {
         tracks++;
         send("phx_reply", { status: "ok", response: {} }, ref);
@@ -42,7 +54,7 @@ async function mockRoom(page: Page, realtime = false) {
   });
   await page.goto("/sala/ABCDEFGH");
   await expect(page.locator("[data-player-id]")).toHaveCount(3);
-  return { members, participations, votes, round, get tracks() { return tracks; }, setPresence: (ids: string[]) => setPresence(ids), emitParticipation: (record: typeof participations[number]) => emitParticipation(record) };
+  return { members, participations, votes, round, get tracks() { return tracks; }, get userRequests() { return userRequests; }, get roomRequests() { return roomRequests; }, failRoomRealtime: () => failRoomRealtime(), restoreRoomRealtime: () => { roomRealtimeAvailable = true; }, setPresence: (ids: string[]) => setPresence(ids), emitParticipation: (record: typeof participations[number]) => emitParticipation(record) };
 }
 
 async function resume(page: Page, event = "pageshow") {
@@ -138,4 +150,28 @@ test("presence syncs leave/rejoin and reannounces after resume; votes update ove
   await expect(page.locator('[data-player-id="b"] .vote-card')).toHaveCount(0);
   state.emitParticipation({ ...state.participations[1], has_voted: true });
   await expect(page.locator('[data-player-id="b"] .vote-card')).toHaveCount(1);
+});
+
+test("polls healthy Realtime rooms every minute and uses the existing session", async ({ page }) => {
+  await page.clock.install();
+  const state = await mockRoom(page, true);
+  await expect(page.locator('[data-player-id="b"] .player-avatar i')).toHaveClass("online");
+  await page.clock.runFor(500);
+  const initialRoomRequests = state.roomRequests;
+  await page.clock.runFor(16_000);
+  expect(state.roomRequests).toBe(initialRoomRequests);
+  await page.clock.runFor(45_000);
+  await expect.poll(() => state.roomRequests).toBeGreaterThan(initialRoomRequests);
+  expect(state.userRequests).toBe(0);
+
+  const beforeFailure = state.roomRequests;
+  state.failRoomRealtime();
+  await page.clock.runFor(18_000);
+  await expect.poll(() => state.roomRequests).toBeGreaterThan(beforeFailure);
+  const beforeRecovery = state.roomRequests;
+  state.restoreRoomRealtime();
+  await resume(page, "online");
+  await page.clock.runFor(500);
+  await expect.poll(() => state.roomRequests).toBeGreaterThan(beforeRecovery);
+  expect(state.userRequests).toBe(0);
 });

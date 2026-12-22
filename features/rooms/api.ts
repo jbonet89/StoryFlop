@@ -50,12 +50,12 @@ export interface ParticipationModeResult {
 export interface RoomSnapshot { room: Room; members: Member[]; memberDirectory: Member[]; tasks: PokerTask[]; rounds: Round[]; participations: Participation[]; votes: Vote[]; estimateChanges: TaskEstimateChange[]; me: Member }
 
 export async function fetchRoom(code: string): Promise<RoomSnapshot | null> {
-  await ensureAnonymousSession();
+  const session = await ensureAnonymousSession();
   const supabase = createClient();
   const { data: room, error } = await supabase.from("rooms").select("*").eq("code", code).maybeSingle();
   if (error) throw new Error(error.message);
   if (!room) return null;
-  const userId = (await supabase.auth.getUser()).data.user?.id;
+  const userId = session.user.id;
   const [members, tasks, rounds, participations, votes, estimateChanges] = await Promise.all([
     supabase.from("room_members").select("*").eq("room_id", room.id).order("joined_at"),
     supabase.from("tasks").select("*").eq("room_id", room.id).order("sort_order"),

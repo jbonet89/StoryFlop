@@ -18,14 +18,22 @@ function debugStatus(channel: string, status: string) {
 export function useRoom(code: string) {
   const queryClient = useQueryClient();
   const queryKey = useMemo(() => ["room", code] as const, [code]);
-  const query = useQuery({ queryKey, queryFn: () => fetchRoom(code), refetchOnWindowFocus: true, refetchInterval: 15_000, refetchIntervalInBackground: false });
-  const roomId = query.data?.room.id;
   const [realtimeStatus, setRealtimeStatus] = useState<RealtimeStatus>("conectando");
+  const query = useQuery({
+    queryKey,
+    queryFn: () => fetchRoom(code),
+    refetchOnWindowFocus: true,
+    refetchInterval: query => query.state.data && realtimeStatus === "en_directo" ? 60_000 : 15_000,
+    refetchIntervalInBackground: false,
+  });
+  const roomId = query.data?.room.id;
 
   useEffect(() => {
     if (!roomId) return;
     let active = true;
     const supabase = createClient();
+    const markOffline = () => setRealtimeStatus("sin_conexion");
+    window.addEventListener("offline", markOffline);
     const updateSnapshot = (updater: (current: RoomSnapshot) => RoomSnapshot) => {
       if (!active) return;
       queryClient.setQueryData<RoomSnapshot | null>(queryKey, current => current ? updater(current) : current);
@@ -56,7 +64,12 @@ export function useRoom(code: string) {
     const refreshRoom = () => { if (active) void queryClient.invalidateQueries({ queryKey, exact: true }); };
     const stopRecovery = watchRoomRecovery(() => {
       refreshRoom();
-      if (!supabase.realtime.isConnected()) supabase.realtime.connect();
+      if (!supabase.realtime.isConnected()) {
+        setRealtimeStatus("reconectando");
+        supabase.realtime.connect();
+      } else if (channel.state === "joined") {
+        setRealtimeStatus("en_directo");
+      }
     });
 
     const channel = supabase.channel(`room-data:${roomId}`)
@@ -75,7 +88,7 @@ export function useRoom(code: string) {
         else if (status === "CLOSED") setRealtimeStatus("sin_conexion");
       });
 
-    return () => { active = false; stopRecovery(); void supabase.removeChannel(channel); };
+    return () => { active = false; stopRecovery(); window.removeEventListener("offline", markOffline); void supabase.removeChannel(channel); };
   }, [query.data?.me.id, queryClient, queryKey, roomId]);
 
   return { ...query, realtimeStatus };
