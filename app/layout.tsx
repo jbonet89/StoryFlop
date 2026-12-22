@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Instrument_Serif } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { AdvertisingConsent } from "@/components/AdvertisingConsent";
@@ -6,6 +7,14 @@ import { PrivacyAnalytics } from "@/components/PrivacyAnalytics";
 import { APP_NAME } from "@/lib/brand";
 import "./globals.css";
 import { Providers } from "./providers";
+
+const instrumentSerif = Instrument_Serif({
+  subsets: ["latin", "latin-ext"],
+  weight: "400",
+  style: ["normal", "italic"],
+  variable: "--font-instrument-serif",
+  display: "swap",
+});
 
 export const viewport: Viewport = {
   themeColor: "#FF645A",
@@ -35,5 +44,5 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const [locale, messages] = await Promise.all([getLocale(), getMessages()]);
-  return <html lang={locale} dir="ltr"><body><NextIntlClientProvider locale={locale} messages={messages}><Providers><AdvertisingConsent />{children}</Providers></NextIntlClientProvider><PrivacyAnalytics /></body></html>;
+  return <html lang={locale} dir="ltr" className={instrumentSerif.variable}><body><NextIntlClientProvider locale={locale} messages={messages}><Providers><AdvertisingConsent />{children}</Providers></NextIntlClientProvider><PrivacyAnalytics /></body></html>;
 }
