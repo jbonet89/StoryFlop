@@ -7,7 +7,7 @@ import { useClientReady } from "@/lib/use-client-ready";
 import { recordResourceUsage } from "@/lib/resource-usage-client";
 import { resourceHref } from "@/lib/resource-links";
 import { ZodError } from "zod";
-import { ArrowRight, Check, CircleCheck, Copy, EyeOff, Globe2, History, Infinity, Layers3, ListPlus, LockKeyhole, Radio, ShieldCheck, Sparkles, UserPlus, UsersRound, Zap } from "lucide-react";
+import { Check, CircleCheck, Copy, EyeOff, Globe2, History, Infinity, Layers3, ListPlus, LockKeyhole, Radio, ShieldCheck, Sparkles, UserPlus, UsersRound, Zap } from "lucide-react";
 import { AvatarPicker } from "@/components/AvatarPicker";
 import { LanguageSelector } from "@/components/LanguageSelector";
 import { Brand } from "@/components/Brand";
@@ -62,7 +62,6 @@ export function LandingPage() {
         <div className="eyebrow"><Sparkles size={15} /> {tBrand("tagline")}</div>
         <h1>{t("heroLine1")}<br /><em>{t("heroLine2")}</em></h1>
         <p className="hero-lead">{t("lead")}</p>
-        <p><a className="resource-button" href={href("/demo")}>{r("landingDemoLink")} <ArrowRight size={16} aria-hidden="true" /></a></p>
         <div className="feature-row">
           <span><LockKeyhole /> {t("privateVotes")}</span><span><Radio /> {t("live")}</span><span><Layers3 /> {t("roundHistory")}</span>
         </div>
@@ -78,7 +77,7 @@ export function LandingPage() {
             <AvatarPicker value={avatar} onChange={setAvatar} />
           </> : <label>{t("roomCode")}<input autoFocus className="code-input" value={code} onChange={e => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8))} placeholder="K7M4P9Q2" maxLength={8} /></label>}
           {error && <p className="form-error" role="alert">{error}</p>}
-          <button className="primary-button" disabled={pending || !ready}>{pending ? t("preparing") : mode === "create" ? t("createRoom") : t("enterRoom")}<ArrowRight size={18} /></button>
+          <button className="primary-button" disabled={pending || !ready}>{pending ? t("preparing") : mode === "create" ? t("createRoom") : t("enterRoom")}</button>
           <p className="privacy-note"><Check size={14} /> {t("privacy")}</p>
         </form>
       </section>
@@ -87,11 +86,11 @@ export function LandingPage() {
     <section className="seo-section landing-resources" aria-labelledby="resources-title">
       <div className="seo-heading"><span>{r("learn")}</span><h2 id="resources-title">{r("resourcesNav")}</h2></div>
       <div className="resource-grid">
-        <a className="resource-card" href={href("/demo")}><span className="resource-eyebrow">{r("landingDemoEyebrow")}</span><h3>{r("landingDemoTitle")}</h3><p>{r("landingDemoBody")}</p><span className="resource-card-link">{r("landingDemoLink")} →</span></a>
-        <a className="resource-card" href={href("/recursos")}><span className="resource-eyebrow">{r("landingGuidesEyebrow")}</span><h3>{r("landingGuidesTitle")}</h3><p>{r("landingGuidesBody")}</p><span className="resource-card-link">{r("landingGuidesLink")} →</span></a>
-        <a className="resource-card" href={href("/recursos/plantilla-refinamiento")}><span className="resource-eyebrow">{r("landingTemplateEyebrow")}</span><h3>{r("landingTemplateTitle")}</h3><p>{r("landingTemplateBody")}</p><span className="resource-card-link">{r("useTemplate")} →</span></a>
+        <a className="resource-card" href={href("/demo")}><span className="resource-eyebrow">{r("landingDemoEyebrow")}</span><h3>{r("landingDemoTitle")}</h3><p>{r("landingDemoBody")}</p><span className="resource-card-link">{r("landingDemoLink")}</span></a>
+        <a className="resource-card" href={href("/recursos")}><span className="resource-eyebrow">{r("landingGuidesEyebrow")}</span><h3>{r("landingGuidesTitle")}</h3><p>{r("landingGuidesBody")}</p><span className="resource-card-link">{r("landingGuidesLink")}</span></a>
+        <a className="resource-card" href={href("/recursos/plantilla-refinamiento")}><span className="resource-eyebrow">{r("landingTemplateEyebrow")}</span><h3>{r("landingTemplateTitle")}</h3><p>{r("landingTemplateBody")}</p><span className="resource-card-link">{r("useTemplate")}</span></a>
       </div>
-      <p className="landing-project-link"><a href={href("/sobre-storyflop")}>{r("projectNav")} →</a></p>
+      <p className="landing-project-link"><a href={href("/sobre-storyflop")}>{r("projectNav")}</a></p>
     </section>
     <PlanningGuide />
     <section className="seo-section how-section" id="como-funciona">
@@ -133,7 +132,7 @@ export function LandingPage() {
         </div>
           </div>
     </section>
-    <section className="seo-cta"><div><span>{tSeo("ctaEyebrow")}</span><h2>{tSeo("ctaTitle")}</h2><p>{tSeo("ctaBody")}</p></div><a href="#entry-title">{tSeo("ctaButton")}<ArrowRight size={18} /></a></section>
+    <section className="seo-cta"><div><span>{tSeo("ctaEyebrow")}</span><h2>{tSeo("ctaTitle")}</h2><p>{tSeo("ctaBody")}</p></div><a href="#entry-title">{tSeo("ctaButton")}</a></section>
     <nav className="landing-language-links" aria-label={tLanguage("label")}>
       {supportedLocales.filter(language => language !== locale).map(language => (
         <a key={language} href={`/${language}`} hrefLang={language} lang={language}>{localeNames[language]}</a>

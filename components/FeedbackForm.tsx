@@ -41,7 +41,7 @@ export function FeedbackForm({ ui, locale }: { ui: ResourceCopy; locale: Support
       <p className="feedback-hint">{ui.feedbackEmailHint}</p>
       <div className="feedback-trap" aria-hidden="true"><label htmlFor="feedback-website">Website</label><input id="feedback-website" name="website" tabIndex={-1} autoComplete="off" /></div>
       <p className="feedback-hint">{ui.feedbackPrivacy} <Link href="/privacidad">{ui.privacy}</Link></p>
-      <button className="resource-button" type="submit" disabled={state === "sending"}>{state === "sending" ? ui.feedbackSending : ui.feedbackSend} →</button>
+      <button className="resource-button" type="submit" disabled={state === "sending"}>{state === "sending" ? ui.feedbackSending : ui.feedbackSend}</button>
       <div aria-live="polite" role="status">{state === "success" && <p className="feedback-success">{ui.feedbackSuccess}</p>}{(state === "error" || state === "limited") && <p className="feedback-error">{state === "limited" ? ui.feedbackLimited : ui.feedbackError} <a href="mailto:privacy.storyflop@gmail.com">privacy.storyflop@gmail.com</a></p>}</div>
     </form>
   </section>;
