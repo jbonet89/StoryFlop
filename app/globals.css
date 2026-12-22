@@ -171,12 +171,15 @@ label { display:block;font-size:12px;font-weight:750;margin:15px 0;color:#394540
 .participation-badge.observer { border-color:#d8d0ea;background:#f8f5ff;color:#654b88; }
 .participation-badge.pending-vote { border-color:#f3bf82;background:#fff0dc;color:#9a480b; }
 .participation-badge.has-voted { border-color:#8ecba7;background:#dcf4e5;color:#176039; }
-.player-seat.observer .seat-main { border-color:#d8d0ea;background:rgba(251,249,255,.97); }
+.player-seat.observer .seat-main { border-color:#cdbce6;background:#f2ebfb; }
+.player-seat.observer .player-avatar { background:#e8def5; }
 /* Raised player avatars and connection state */
-.player-avatar-emoji { position:absolute;left:50%;top:50%;font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;font-size:30px;line-height:1;transform:translate(-50%,-50%) translate(0,-7px) rotate(-10deg);filter:drop-shadow(0 2px 2px rgba(18,34,27,.16)); }
-.player-seat.compact .player-avatar-emoji { font-size:26px;transform:translate(-50%,-50%) translate(0,-5px) rotate(-10deg); }
+.player-avatar-emoji { position:absolute;left:50%;top:50%;font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;font-size:33px;line-height:1;transform:translate(-50%,-50%) translate(-3px,-7px) rotate(-12deg);filter:drop-shadow(0 2px 2px rgba(18,34,27,.16)); }
+.player-seat.compact .player-avatar-emoji { font-size:29px;transform:translate(-50%,-50%) translate(-3px,-5px) rotate(-12deg); }
 .player-avatar i { z-index:2; }
-.player-avatar i.offline { display:grid;place-items:center;top:-7px;right:-7px;bottom:auto;width:20px;height:20px;border-radius:7px;border:1.5px solid #fff;background:#66716d;color:white;box-shadow:0 2px 5px rgba(25,45,37,.16); }
+.player-avatar i.offline,.observer-avatar-badge { position:absolute;display:grid;place-items:center;top:-7px;right:-7px;bottom:auto;width:20px;height:20px;border-radius:7px;border:1.5px solid #fff;background:#66716d;color:white;box-shadow:0 2px 5px rgba(25,45,37,.16);z-index:2; }
+.observer-avatar-badge { background:#7655a4; }
+.player-seat.observer.disconnected .player-avatar i.offline { top:auto;bottom:-6px;right:-7px; }
 .seat-role-badge { display:none;position:absolute;right:8px;top:-9px;min-width:17px;height:17px;place-items:center;border:1px solid #efd08b;border-radius:5px;background:#fff2cf;color:#9a6510; }
 .seat-role-badge.host { display:grid;left:0;right:auto;top:0;width:20px;height:20px;transform:translate(-50%,-50%);z-index:4; }
 .seat-role-badge.host svg { width:13px;height:13px; }
@@ -193,10 +196,11 @@ label { display:block;font-size:12px;font-weight:750;margin:15px 0;color:#394540
   .seat-role-badge { display:grid; }
 }
 @media (max-width:760px) {
-  .player-avatar-emoji { font-size:27px;transform:translate(-50%,-50%) translate(0,-6px) rotate(-10deg); }
-  .player-seat.compact .player-avatar-emoji { font-size:25px; }
-  .player-avatar i.offline { width:17px;height:17px;top:-6px;right:-6px;border-radius:6px; }
-  .player-avatar i.offline svg { width:10px;height:10px; }
+  .player-avatar-emoji { font-size:30px;transform:translate(-50%,-50%) translate(-3px,-6px) rotate(-12deg); }
+  .player-seat.compact .player-avatar-emoji { font-size:28px; }
+  .player-avatar i.offline,.observer-avatar-badge { width:17px;height:17px;top:-6px;right:-6px;border-radius:6px; }
+  .player-avatar i.offline svg,.observer-avatar-badge svg { width:10px;height:10px; }
+  .player-seat.observer.disconnected .player-avatar i.offline { right:-6px; }
 }
 .felt-cards { display:flex;align-items:center;justify-content:center;gap:5px;min-height:20px; }
 .felt-card { position:relative;display:grid;place-items:center;flex:none;width:13px;height:19px;border:1px solid rgba(255,255,255,.75);border-radius:3px;background:rgba(255,255,255,.04); }

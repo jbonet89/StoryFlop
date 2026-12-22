@@ -70,12 +70,24 @@ async function reveal(page: Page) {
   await page.locator(".reveal-button").click();
 }
 
-test("observer keeps only the pill and frees the name area", async ({ page }) => {
-  await mockRoom(page);
+test("observer has a violet avatar badge and keeps the name area free", async ({ page }) => {
+  const state = await mockRoom(page, true);
   const observer = page.locator('[data-player-id="c"]');
   await expect(observer.locator(".observer-card")).toHaveCount(0);
   await expect(observer.locator(".participation-badge.observer")).toHaveCount(1);
+  await expect(observer.locator(".observer-avatar-badge")).toBeVisible();
+  await expect(observer.locator(".observer-avatar-badge")).toHaveAttribute("title", "Observador");
   await expect(observer.locator(".player-meta strong")).toHaveText("GlamingObserver");
+  await expect(observer.locator(".player-avatar i")).toHaveClass("online");
+  state.setPresence(["a", "b"]);
+  await expect(observer.locator(".player-avatar i")).toHaveClass("offline");
+  await expect(observer.locator(".observer-avatar-badge")).toBeVisible();
+  await expect(observer).toHaveClass(/disconnected/);
+  const eye = await observer.locator(".observer-avatar-badge").boundingBox();
+  const wifi = await observer.locator(".player-avatar i.offline").boundingBox();
+  expect(wifi!.y).toBeGreaterThan(eye!.y + eye!.height);
+  state.setPresence(["a", "b", "c"]);
+  await expect(observer.locator(".player-avatar i")).toHaveClass("online");
 });
 
 for (const event of ["pageshow", "focus", "online", "visibilitychange", "poll"]) {
