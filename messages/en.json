@@ -257,6 +257,7 @@
     "nowObserver": "You are now participating as an observer.",
     "nowVoter": "You are now participating as a voter. Choose a card.",
     "nextVoter": "You will be a voter in the next round.",
+    "nextParticipationMode": "Participation is fixed for this round. The change will apply from the next round.",
     "reactionAnnouncement": "{sender} sent {emoji} to {target}",
     "closeError": "Close error notice",
     "proposeImprovement": "Suggest an improvement",
@@ -305,8 +306,8 @@
   "Participation": {
     "title": "Your participation",
     "currentTitle": "Your participation in this round",
-    "lockedSummary": "{mode} · choose your mode for the next round below",
-    "currentChange": "The change applies now and to future rounds.",
+    "lockedSummary": "{mode} this round. Choose your role for the next round.",
+    "currentChange": "Participation is fixed for this round. The change will apply from the next round.",
     "nextChange": "It will apply to the next round.",
     "nextGroup": "Participation in the next round",
     "modeGroup": "Your participation mode",
@@ -392,7 +393,7 @@
     "newRound": "New round",
     "finalEstimate": "Final estimate",
     "finishTask": "Complete task",
-    "observerMessage": "You are an observer in this round. Switch to voter to choose a card.",
+    "observerMessage": "You are an observer this round. You can choose to vote starting next round.",
     "waitingRound": "Waiting for a round",
     "voted": "You voted {value}",
     "privateVote": "Your vote is private",
@@ -490,7 +491,7 @@
     "REACTION_RATE_LIMITED": "You sent too many reactions in a row. Wait a moment.",
     "NETWORK_ERROR": "Could not connect to the server.",
     "COPY_FAILED": "The link could not be copied.",
-    "PARTICIPATION_CHANGE_FAILED": "Your participation mode could not be changed. The round may have changed while the action was processed. Try again; if it has already ended, the change will apply to the next round.",
+    "PARTICIPATION_CHANGE_FAILED": "Your participation preference could not be saved. Try again.",
     "UNKNOWN_ERROR": "An unexpected error occurred."
   },
   "Invite": {

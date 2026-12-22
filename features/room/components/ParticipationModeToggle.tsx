@@ -17,18 +17,19 @@ export function ParticipationModeToggle({
   onChange: (mode: ParticipationMode) => void;
 }) {
   const t = useTranslations("Participation");
-  const appliesToCurrentRound = roundStatus === "voting";
-  const selectedMode = appliesToCurrentRound ? currentMode ?? preference : preference;
-  const lockedRound = roundStatus === "revealed";
+  const selectedMode = preference;
+  const lockedRound = roundStatus === "voting" || roundStatus === "revealed";
+  const pending = lockedRound && currentMode !== preference;
   const help = lockedRound
     ? t("lockedSummary", { mode: currentMode === "observer" ? t("observer") : t("voter") })
-    : appliesToCurrentRound ? t("currentChange") : t("nextChange");
+    : t("nextChange");
 
   return <section className="participation-control" aria-label={t("title")} aria-describedby="participation-help">
     <div className="participation-options" role="group" aria-label={lockedRound ? t("nextGroup") : t("modeGroup")}>
       <button type="button" className={selectedMode === "voter" ? "selected" : ""} aria-pressed={selectedMode === "voter"} disabled={changing} onClick={() => onChange("voter")}><Vote size={15} />{t("voter")}</button>
       <button type="button" className={selectedMode === "observer" ? "selected" : ""} aria-pressed={selectedMode === "observer"} disabled={changing} onClick={() => onChange("observer")}><Eye size={15} />{t("observer")}</button>
     </div>
+    {pending && <p className="participation-pending" role="status">{t("nextChange")}</p>}
     <span id="participation-help" className="participation-tooltip" role="tooltip"><strong>{help}</strong>{t("observerHelp")}</span>
   </section>;
 }

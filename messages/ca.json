@@ -257,6 +257,7 @@
     "nowObserver": "Ara participes com a observador.",
     "nowVoter": "Ara participes com a votant. Pots triar una carta.",
     "nextVoter": "Seràs votant a la ronda següent.",
+    "nextParticipationMode": "La participació es manté durant la ronda. El canvi s’aplicarà a partir de la següent.",
     "reactionAnnouncement": "{sender} ha enviat {emoji} a {target}",
     "closeError": "Tanca l’avís d’error",
     "proposeImprovement": "Proposar una millora",
@@ -305,8 +306,8 @@
   "Participation": {
     "title": "La teva participació",
     "currentTitle": "La teva participació en aquesta ronda",
-    "lockedSummary": "{mode} · tria a sota el mode de la ronda següent",
-    "currentChange": "El canvi s’aplica ara i també a les rondes futures.",
+    "lockedSummary": "{mode} en aquesta ronda. Tria el mode de la següent.",
+    "currentChange": "La participació es manté durant la ronda. El canvi s’aplicarà a partir de la següent.",
     "nextChange": "S’aplicarà a la ronda següent.",
     "nextGroup": "Participació per a la ronda següent",
     "modeGroup": "El teu mode de participació",
@@ -392,7 +393,7 @@
     "newRound": "Ronda nova",
     "finalEstimate": "Estimació final",
     "finishTask": "Finalitzar la tasca",
-    "observerMessage": "Ets observador en aquesta ronda. Activa’t com a votant per triar una carta.",
+    "observerMessage": "Ets observador en aquesta ronda. Pots triar ser votant a la següent.",
     "waitingRound": "Esperant una ronda",
     "voted": "Has votat {value}",
     "privateVote": "El teu vot és privat",
@@ -490,7 +491,7 @@
     "REACTION_RATE_LIMITED": "Has enviat massa reaccions seguides. Espera un moment.",
     "NETWORK_ERROR": "No s’ha pogut connectar amb el servidor.",
     "COPY_FAILED": "No s’ha pogut copiar l’enllaç.",
-    "PARTICIPATION_CHANGE_FAILED": "No s’ha pogut canviar el teu mode de participació. La ronda pot haver canviat mentre es processava l’acció. Torna-ho a provar; si ja ha acabat, el canvi s’aplicarà a la ronda següent.",
+    "PARTICIPATION_CHANGE_FAILED": "No s’ha pogut desar el teu mode de participació. Torna-ho a provar.",
     "UNKNOWN_ERROR": "S’ha produït un error inesperat."
   },
   "Invite": {

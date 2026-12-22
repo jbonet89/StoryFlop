@@ -150,6 +150,7 @@
     "nowObserver": "Orain behatzaile gisa parte hartzen duzu.",
     "nowVoter": "Orain bozkatzaile gisa parte hartzen duzu. Aukeratu karta bat.",
     "nextVoter": "Hurrengo txandan bozkatzailea izango zara.",
+    "nextParticipationMode": "Parte-hartze modua ezin da txanda honetan aldatu. Aldaketa hurrengo txandan aplikatuko da.",
     "reactionAnnouncement": "{sender} erabiltzaileak {emoji} bidali dio {target} erabiltzaileari",
     "closeError": "Itxi errore-oharra",
     "proposeImprovement": "Hobekuntza bat proposatu",
@@ -305,8 +306,8 @@
   "Participation": {
     "title": "Zure parte-hartzea",
     "currentTitle": "Zure parte-hartzea txanda honetan",
-    "lockedSummary": "{mode} · aukeratu behean hurrengo txandako modua",
-    "currentChange": "Aldaketa orain eta etorkizuneko txandetan aplikatuko da.",
+    "lockedSummary": "{mode} txanda honetan. Aukeratu hurrengo txandako modua.",
+    "currentChange": "Parte-hartze modua ezin da txanda honetan aldatu. Aldaketa hurrengo txandan aplikatuko da.",
     "nextChange": "Hurrengo txandan aplikatuko da.",
     "nextGroup": "Hurrengo txandako parte-hartzea",
     "modeGroup": "Zure parte-hartze modua",
@@ -392,7 +393,7 @@
     "newRound": "Txanda berria",
     "finalEstimate": "Azken estimazioa",
     "finishTask": "Zeregina amaitu",
-    "observerMessage": "Behatzailea zara txanda honetan. Aldatu bozkatzaile modura karta bat aukeratzeko.",
+    "observerMessage": "Behatzailea zara txanda honetan. Hurrengo txandan bozkatzaile izatea aukera dezakezu.",
     "waitingRound": "Txanda baten zain",
     "voted": "{value} bozkatu duzu",
     "privateVote": "Zure botoa pribatua da",
@@ -490,7 +491,7 @@
     "REACTION_RATE_LIMITED": "Erreakzio gehiegi bidali dituzu jarraian. Itxaron pixka bat.",
     "NETWORK_ERROR": "Ezin izan da zerbitzariarekin konektatu.",
     "COPY_FAILED": "Ezin izan da esteka kopiatu.",
-    "PARTICIPATION_CHANGE_FAILED": "Ezin izan da parte-hartze modua aldatu. Baliteke txanda ekintza prozesatzen zen bitartean aldatu izana. Saiatu berriro; dagoeneko amaitu bada, aldaketa hurrengo txandan aplikatuko da.",
+    "PARTICIPATION_CHANGE_FAILED": "Ezin izan da parte-hartze modua gorde. Saiatu berriro.",
     "UNKNOWN_ERROR": "Ustekabeko errore bat gertatu da."
   },
   "Invite": {

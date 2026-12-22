@@ -257,6 +257,7 @@
     "nowObserver": "Ahora participas como observador.",
     "nowVoter": "Ahora participas como votante. Puedes elegir una carta.",
     "nextVoter": "Serás votante en la próxima ronda.",
+    "nextParticipationMode": "La participación se mantiene durante la ronda. El cambio se aplicará a partir de la próxima.",
     "reactionAnnouncement": "{sender} ha lanzado {emoji} a {target}",
     "closeError": "Cerrar aviso de error",
     "proposeImprovement": "Proponer una mejora",
@@ -305,8 +306,8 @@
   "Participation": {
     "title": "Tu participación",
     "currentTitle": "Tu participación en esta ronda",
-    "lockedSummary": "{mode} · elige abajo el modo de la próxima ronda",
-    "currentChange": "El cambio se aplica ahora y también a futuras rondas.",
+    "lockedSummary": "{mode} en esta ronda. El modo solo puede cambiar para la próxima.",
+    "currentChange": "La participación se mantiene durante la ronda. El cambio se aplicará a partir de la próxima.",
     "nextChange": "Se aplicará a la próxima ronda.",
     "nextGroup": "Participación para la próxima ronda",
     "modeGroup": "Tu modo de participación",
@@ -392,7 +393,7 @@
     "newRound": "Nueva ronda",
     "finalEstimate": "Estimación final",
     "finishTask": "Finalizar tarea",
-    "observerMessage": "Estás como observador en esta ronda. Actívate como votante para elegir una carta.",
+    "observerMessage": "Estás como observador en esta ronda. Puedes elegir ser votante para la próxima.",
     "waitingRound": "Esperando una ronda",
     "voted": "Has votado {value}",
     "privateVote": "Tu voto es privado",
@@ -490,7 +491,7 @@
     "REACTION_RATE_LIMITED": "Has enviado demasiadas reacciones seguidas. Espera un momento.",
     "NETWORK_ERROR": "No se ha podido conectar con el servidor.",
     "COPY_FAILED": "No se pudo copiar el enlace.",
-    "PARTICIPATION_CHANGE_FAILED": "No se pudo cambiar tu modo de participación. La ronda puede haber cambiado mientras se procesaba la acción. Inténtalo de nuevo; si ya terminó, el cambio se aplicará en la siguiente ronda.",
+    "PARTICIPATION_CHANGE_FAILED": "No se pudo guardar tu modo de participación. Inténtalo de nuevo.",
     "UNKNOWN_ERROR": "Se ha producido un error inesperado."
   },
   "Invite": {

@@ -137,12 +137,14 @@ export function PokerRoom({ snapshot, code, realtimeStatus }: { snapshot: RoomSn
     void action(() => roomApi.startRound(taskId));
   }
   async function changeParticipationMode(mode: ParticipationMode) {
-    if (activeRound?.status === "voting" && mode === "observer" && myVote && !confirm(t("observerVoteConfirm"))) return;
+    if (changingMode || mode === snapshot.me.default_participation_mode) return;
     setChangingMode(true);
     try {
-      await roomApi.setParticipationMode(snapshot.room.id, mode, activeRound?.id);
+      const result = await roomApi.setParticipationMode(snapshot.room.id, mode, activeRound?.id);
       await invalidate();
-      setAnnouncement(mode === "observer" ? t("nowObserver") : activeRound?.status === "voting" ? t("nowVoter") : t("nextVoter"));
+      setAnnouncement(result.round_id && result.participation_mode !== mode
+        ? t("nextParticipationMode")
+        : mode === "observer" ? t("nowObserver") : t("nowVoter"));
     } catch (cause) {
       if (process.env.NODE_ENV === "development") console.error(cause);
       const code = getErrorCode(cause);
@@ -192,7 +194,7 @@ export function PokerRoom({ snapshot, code, realtimeStatus }: { snapshot: RoomSn
         <RoundHistory rounds={snapshot.rounds} tasks={snapshot.tasks} members={snapshot.memberDirectory} participations={snapshot.participations} votes={snapshot.votes} />
       </section>
     </div>
-    <VotingDeck selected={myVote?.value} roundOpen={activeRound?.status === "voting"} observer={myCurrentMode === "observer"} onBecomeVoter={() => void changeParticipationMode("voter")} onVote={(value: VoteValue) => { if (activeRound?.status === "voting" && myCurrentMode === "voter") void action(() => roomApi.castVote(activeRound.id, value)); }} />
+    <VotingDeck selected={myVote?.value} roundOpen={activeRound?.status === "voting"} observer={myCurrentMode === "observer"} onVote={(value: VoteValue) => { if (activeRound?.status === "voting" && myCurrentMode === "voter") void action(() => roomApi.castVote(activeRound.id, value)); }} />
     <FlyingReactions animations={animations} onComplete={removeAnimation} />
     <ConsensusConfetti originRef={tableRef} roundId={activeRound?.id} status={activeRound?.status} unanimous={hasUnanimousRound(currentVotes, currentParticipation)} />
     <span className="sr-only" aria-live="polite">{announcement}</span>
