@@ -1,11 +1,23 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { FlyingReactions, type ReactionAnimation } from "@/features/room/components/FlyingReaction";
 
-export function LandingTable({ readyLabel }: { readyLabel: string }) {
+const participants = [
+  { character: "panda", avatar: "🐼", name: "Ana", voted: true },
+  { character: "octopus", avatar: "🐙", name: "Marc", voted: true },
+  { character: "lion", avatar: "🦁", name: "Leo", voted: false },
+  { character: "frog", avatar: "🐸", name: "Sofía", voted: false },
+  { character: "fox", avatar: "🦊", name: "", voted: true },
+];
+
+export function LandingTable() {
+  const t = useTranslations("Room");
+  const members = useTranslations("Members");
   const tableRef = useRef<HTMLDivElement>(null);
   const [animations, setAnimations] = useState<ReactionAnimation[]>([]);
+  const votedCount = participants.filter(participant => participant.voted).length;
   const removeAnimation = useCallback((eventId: string) => {
     setAnimations(current => current.filter(animation => animation.eventId !== eventId));
   }, []);
@@ -55,9 +67,20 @@ export function LandingTable({ readyLabel }: { readyLabel: string }) {
 
   return <>
     <div ref={tableRef} className="mini-table" aria-hidden="true">
-      <span className="mini-seat s1" data-character="panda">🐼</span><span className="mini-seat s2">🐙</span><span className="mini-seat s3" data-character="lion">🦁</span>
-      <div className="mini-felt"><span>SPRINT 24</span><strong>{readyLabel}</strong><div><i>3</i><i>5</i><i>8</i></div></div>
-      <span className="mini-seat s4" data-character="frog">🐸</span><span className="mini-seat s5" data-character="fox">🦊</span>
+      <div className="mini-felt">
+        <span>{t("votingInProgress")}</span>
+        <strong title={t("progress", { voted: votedCount, total: participants.length })}>{votedCount} / {participants.length}</strong>
+        <div className="felt-cards">
+          {participants.map((participant, index) => <span key={participant.character} className={`felt-card${index < votedCount ? " done" : ""}`} />)}
+        </div>
+      </div>
+      {participants.map((participant, index) => <div key={participant.character} className={`mini-seat mini-seat-${index + 1}${participant.character === "fox" ? " me" : ""}`}>
+        <span className="mini-avatar" data-character={participant.character}>
+          <span>{participant.avatar}</span><i />
+        </span>
+        <strong>{participant.name || members("you")}</strong>
+        <span className={participant.voted ? "vote-card mini-vote" : "mini-vote-pending"}>{participant.voted ? "✦" : "···"}</span>
+      </div>)}
     </div>
     {animations.length > 0 && <FlyingReactions animations={animations} onComplete={removeAnimation} />}
   </>;

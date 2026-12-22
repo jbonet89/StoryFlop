@@ -65,7 +65,7 @@ export function LandingPage() {
         <div className="feature-row">
           <span><LockKeyhole /> {t("privateVotes")}</span><span><Radio /> {t("live")}</span><span><Layers3 /> {t("roundHistory")}</span>
         </div>
-        <LandingTable readyLabel={t("ready")} />
+        <LandingTable />
       </section>
       <section className="entry-card" aria-labelledby="entry-title">
         <div className="mode-tabs"><button disabled={!ready} className={mode === "create" ? "active" : ""} onClick={() => { setMode("create"); setError(""); }}>{t("createRoom")}</button><button disabled={!ready} className={mode === "join" ? "active" : ""} onClick={() => { setMode("join"); setError(""); }}>{t("joinWithCode")}</button></div>
