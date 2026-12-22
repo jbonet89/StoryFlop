@@ -31,10 +31,13 @@ describe("selector simplificado de reacciones", () => {
     expect(reactionScaleForHold(1250)).toBe(2);
   });
 
-  it("asigna una física distinta a pegajosos, avión, animales que saltan y resto", () => {
+  it("asigna una física distinta a pegajosos, avión, animales y otros emojis", () => {
     for (const emoji of ["💩", "🧠", "🍌"]) expect(reactionMotionKind(emoji)).toBe("sticky");
     expect(reactionMotionKind("✈️")).toBe("airplane");
     for (const emoji of ["🐒", "🐸"]) expect(reactionMotionKind(emoji)).toBe("hop");
-    for (const emoji of ["😂", "🔥", "🏆"]) expect(reactionMotionKind(emoji)).toBe("bounce");
+    for (const emoji of ["🫏", "🦄"]) expect(reactionMotionKind(emoji)).toBe("gallop");
+    expect(reactionMotionKind("🐔")).toBe("run");
+    for (const emoji of ["😂", "🔥", "👏", "🤔"]) expect(reactionMotionKind(emoji)).toBe("expression");
+    for (const emoji of ["🎯", "☕", "🏆"]) expect(reactionMotionKind(emoji)).toBe("bounce");
   });
 });

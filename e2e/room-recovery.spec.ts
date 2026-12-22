@@ -176,14 +176,34 @@ test("polls healthy Realtime rooms every minute and uses the existing session", 
   expect(state.userRequests).toBe(0);
 });
 
-for (const [emoji, label] of [["🐒", "mono"], ["🐸", "rana"]]) {
-  test(`launches the ${label} reaction and completes its hopping animation`, async ({ page }) => {
+for (const [emoji, label, motionClass] of [
+  ["🐒", "mono", "hopping-reaction"],
+  ["🐸", "rana", "hopping-reaction"],
+  ["🫏", "burro", "galloping-reaction"],
+  ["🦄", "unicornio", "galloping-reaction"],
+  ["🐔", "gallina", "running-reaction"],
+  ["💩", "caca", "sticky-reaction"],
+  ["✈️", "avión de papel", "airplane-reaction"],
+  ["🎯", "diana", "bouncing-reaction"],
+  ["😂", "risa", "expression-reaction"],
+  ["🔥", "fuego", "expression-reaction"],
+  ["👏", "aplausos", "expression-reaction"],
+  ["🤔", "pensando", "expression-reaction"],
+]) {
+  test(`launches the ${label} reaction and completes its animation`, async ({ page }) => {
     await mockRoom(page, true);
     await expect(page.locator(".connection.en_directo")).toHaveCount(1);
     await page.locator('[data-player-id="b"] .seat-main').click();
     await page.getByRole("gridcell", { name: `Enviar ${label} a Berto` }).click();
-    const reaction = page.locator(`.reaction-effect[data-sender-id="a"][data-target-id="b"] .hopping-reaction[data-emoji="${emoji}"]`);
+    const reaction = page.locator(`.reaction-effect[data-sender-id="a"][data-target-id="b"] .${motionClass}[data-emoji="${emoji}"]`);
     await expect(reaction).toHaveText(emoji);
-    await expect(reaction).toHaveCount(0, { timeout: 3000 });
+    if (motionClass === "expression-reaction") {
+      const target = await page.locator('[data-player-id="b"]').boundingBox();
+      const effect = await reaction.boundingBox();
+      expect(target).toBeTruthy();
+      expect(effect).toBeTruthy();
+      expect(Math.abs(effect!.x + effect!.width / 2 - (target!.x + target!.width / 2))).toBeLessThan(12);
+    }
+    await expect(reaction).toHaveCount(0, { timeout: 3500 });
   });
 }

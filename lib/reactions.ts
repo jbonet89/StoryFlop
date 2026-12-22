@@ -4,14 +4,18 @@ export const REACTION_HOLD_THRESHOLD_MS = 400;
 export const REACTION_MAX_HOLD_MS = 2500;
 export const MAX_REACTION_SCALE = 3;
 
-export type ReactionMotionKind = "sticky" | "airplane" | "hop" | "bounce";
+export type ReactionMotionKind = "sticky" | "airplane" | "hop" | "gallop" | "run" | "expression" | "bounce";
 
 const STICKY_REACTIONS = new Set(["💩", "🧠", "🍌"]);
+const EXPRESSION_REACTIONS = new Set(["😂", "🔥", "👏", "🤔"]);
 
 export function reactionMotionKind(emoji: string): ReactionMotionKind {
   if (STICKY_REACTIONS.has(emoji)) return "sticky";
+  if (EXPRESSION_REACTIONS.has(emoji)) return "expression";
   if (emoji === "✈️") return "airplane";
   if (emoji === "🐒" || emoji === "🐸") return "hop";
+  if (emoji === "🫏" || emoji === "🦄") return "gallop";
+  if (emoji === "🐔") return "run";
   return "bounce";
 }
 

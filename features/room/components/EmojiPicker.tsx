@@ -1,12 +1,22 @@
 "use client";
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type PointerEvent as ReactPointerEvent } from "react";
 import { X } from "lucide-react";
+import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
 import { REACTIONS } from "@/lib/constants";
 import { advanceReactionBurst, MAX_REACTIONS_PER_OPEN, REACTION_HOLD_THRESHOLD_MS, reactionScaleForHold, reactionSendDelay } from "@/lib/reactions";
 
+const MOBILE_PICKER_QUERY = "(max-width: 760px)";
+
+function subscribeToMobilePicker(onChange: () => void) {
+  const media = window.matchMedia(MOBILE_PICKER_QUERY);
+  media.addEventListener("change", onChange);
+  return () => media.removeEventListener("change", onChange);
+}
+
 export function EmojiPicker({ targetName, onSelect, onClose }: { targetName: string; onSelect: (emoji: string, scale?: number) => void; onClose: () => void }) {
   const t = useTranslations("Reactions");
+  const mobile = useSyncExternalStore(subscribeToMobilePicker, () => window.matchMedia(MOBILE_PICKER_QUERY).matches, () => false);
   const sentCountRef = useRef(0);
   const rootRef = useRef<HTMLDivElement>(null);
   const resultRefs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -55,8 +65,10 @@ export function EmojiPicker({ targetName, onSelect, onClose }: { targetName: str
     resultRefs.current[(index + delta + REACTIONS.length) % REACTIONS.length]?.focus();
   }
 
-  return <div className="reaction-popover" ref={rootRef} role="dialog" aria-label={t("dialog", { name: targetName })}>
+  const picker = <div className="reaction-popover" ref={rootRef} role="dialog" aria-label={t("dialog", { name: targetName })}>
     <div className="emoji-picker-heading"><span>{t("sendTo", { name: targetName })}</span><button onClick={onClose} aria-label={t("close")}><X size={14} /></button></div>
     <div className="reaction-grid" role="grid" aria-label={t("available")}>{REACTIONS.map((option, index) => { const label = t(`emoji.${option.label}`); return <button ref={element => { resultRefs.current[index] = element; }} role="gridcell" aria-rowindex={Math.floor(index / 5) + 1} aria-colindex={(index % 5) + 1} className={chargingEmoji === option.emoji ? "charging" : ""} key={option.emoji} title={label} aria-label={t("send", { label, name: targetName })} onKeyDown={event => { if (event.key.startsWith("Arrow")) { event.preventDefault(); moveFocus(index, event.key); } }} onPointerDown={event => startCharging(event, option.emoji)} onPointerUp={releaseCharging} onPointerCancel={event => releaseCharging(event, true)} onClick={event => { if (event.detail === 0) choose(option.emoji); }}>{option.emoji}</button>; })}</div>
   </div>;
+
+  return mobile ? createPortal(picker, document.body) : picker;
 }
