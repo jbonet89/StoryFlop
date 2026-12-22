@@ -207,3 +207,18 @@ for (const [emoji, label, motionClass] of [
     await expect(reaction).toHaveCount(0, { timeout: 3500 });
   });
 }
+
+test("charges a reaction to its maximum size in 1.5 seconds", async ({ page }) => {
+  await mockRoom(page, true);
+  await page.locator('[data-player-id="b"] .seat-main').click();
+  const emoji = page.getByRole("gridcell", { name: "Enviar mono a Berto" });
+  const button = await emoji.boundingBox();
+  expect(button).toBeTruthy();
+  await page.mouse.move(button!.x + button!.width / 2, button!.y + button!.height / 2);
+  await page.mouse.down();
+  await expect(emoji).toHaveCSS("animation-duration", "1.5s");
+  await expect.poll(() => emoji.evaluate(element => new DOMMatrix(getComputedStyle(element).transform).m11), { timeout: 2000 }).toBe(3);
+  await page.mouse.up();
+  const charged = page.locator('.reaction-effect[data-emoji="🐒"][data-scale="3.00"]');
+  await expect(charged).toHaveCount(1);
+});

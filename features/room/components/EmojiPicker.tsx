@@ -1,10 +1,10 @@
 "use client";
-import { useEffect, useRef, useState, useSyncExternalStore, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import { X } from "lucide-react";
 import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
 import { REACTIONS } from "@/lib/constants";
-import { advanceReactionBurst, MAX_REACTIONS_PER_OPEN, REACTION_HOLD_THRESHOLD_MS, reactionScaleForHold, reactionSendDelay } from "@/lib/reactions";
+import { advanceReactionBurst, MAX_REACTIONS_PER_OPEN, REACTION_HOLD_THRESHOLD_MS, REACTION_MAX_HOLD_MS, reactionScaleForHold, reactionSendDelay } from "@/lib/reactions";
 
 const MOBILE_PICKER_QUERY = "(max-width: 760px)";
 
@@ -65,7 +65,7 @@ export function EmojiPicker({ targetName, onSelect, onClose }: { targetName: str
     resultRefs.current[(index + delta + REACTIONS.length) % REACTIONS.length]?.focus();
   }
 
-  const picker = <div className="reaction-popover" ref={rootRef} role="dialog" aria-label={t("dialog", { name: targetName })}>
+  const picker = <div className="reaction-popover" style={{ "--reaction-charge-duration": `${REACTION_MAX_HOLD_MS}ms` } as CSSProperties} ref={rootRef} role="dialog" aria-label={t("dialog", { name: targetName })}>
     <div className="emoji-picker-heading"><span>{t("sendTo", { name: targetName })}</span><button onClick={onClose} aria-label={t("close")}><X size={14} /></button></div>
     <div className="reaction-grid" role="grid" aria-label={t("available")}>{REACTIONS.map((option, index) => { const label = t(`emoji.${option.label}`); return <button ref={element => { resultRefs.current[index] = element; }} role="gridcell" aria-rowindex={Math.floor(index / 5) + 1} aria-colindex={(index % 5) + 1} className={chargingEmoji === option.emoji ? "charging" : ""} key={option.emoji} title={label} aria-label={t("send", { label, name: targetName })} onKeyDown={event => { if (event.key.startsWith("Arrow")) { event.preventDefault(); moveFocus(index, event.key); } }} onPointerDown={event => startCharging(event, option.emoji)} onPointerUp={releaseCharging} onPointerCancel={event => releaseCharging(event, true)} onClick={event => { if (event.detail === 0) choose(option.emoji); }}>{option.emoji}</button>; })}</div>
   </div>;

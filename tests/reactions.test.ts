@@ -28,7 +28,8 @@ describe("selector simplificado de reacciones", () => {
     expect(reactionScaleForHold(REACTION_HOLD_THRESHOLD_MS - 1)).toBe(1);
     expect(reactionScaleForHold(REACTION_MAX_HOLD_MS)).toBe(MAX_REACTION_SCALE);
     expect(reactionScaleForHold(REACTION_MAX_HOLD_MS * 2)).toBe(MAX_REACTION_SCALE);
-    expect(reactionScaleForHold(1250)).toBe(2);
+    expect(REACTION_MAX_HOLD_MS).toBe(1500);
+    expect(reactionScaleForHold(750)).toBe(2);
   });
 
   it("asigna una física distinta a pegajosos, avión, animales y otros emojis", () => {

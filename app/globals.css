@@ -93,7 +93,7 @@ label { display:block;font-size:12px;font-weight:750;margin:15px 0;color:#394540
 .reaction-grid button { position:relative;min-width:0;border:0;background:transparent;border-radius:7px;font-size:21px;padding:5px 2px;cursor:pointer; }
 .reaction-grid button:hover,.reaction-grid button:focus-visible { z-index:1;background:#f2f0ea;transform:scale(1.12); }
 .reaction-grid button { touch-action:none;user-select:none; }
-.reaction-grid button.charging { z-index:2;background:#fff3d2;animation:charge-reaction 2.5s linear forwards; }
+.reaction-grid button.charging { z-index:2;background:#fff3d2;animation:charge-reaction var(--reaction-charge-duration) linear forwards; }
 .reaction-flight-layer { position:fixed;inset:0;z-index:100;pointer-events:none;overflow:visible; }
 .reaction-flight-layer .flying-reaction { position:fixed;left:0;top:0;font-size:34px;line-height:1;z-index:101;pointer-events:none;will-change:transform,opacity;transform:translate3d(0,0,0);filter:drop-shadow(0 5px 4px rgba(22,35,29,.2));backface-visibility:hidden; }
 .reaction-flight-layer .sticky-reaction { transform-origin:50% 80%; }
