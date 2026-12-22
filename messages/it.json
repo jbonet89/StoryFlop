@@ -134,5 +134,8 @@
     "cookies": "Informativa sui cookie",
     "settings": "Preferenze pubblicitarie",
     "providerPrivacy": "Privacy di Adsterra"
+  },
+  "Reactions": {
+    "emoji": { "monkey": "scimmia" }
   }
 }

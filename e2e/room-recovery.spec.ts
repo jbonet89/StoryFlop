@@ -49,7 +49,7 @@ async function mockRoom(page: Page, realtime = false) {
       } else if (event === "presence") {
         tracks++;
         send("phx_reply", { status: "ok", response: {} }, ref);
-      } else if (event === "heartbeat" || event === "phx_leave") send("phx_reply", { status: "ok", response: {} }, ref);
+      } else if (event === "heartbeat" || event === "phx_leave" || event === "broadcast") send("phx_reply", { status: "ok", response: {} }, ref);
     });
   });
   await page.goto("/sala/ABCDEFGH");
@@ -175,3 +175,15 @@ test("polls healthy Realtime rooms every minute and uses the existing session", 
   await expect.poll(() => state.roomRequests).toBeGreaterThan(beforeRecovery);
   expect(state.userRequests).toBe(0);
 });
+
+for (const [emoji, label] of [["🐒", "mono"], ["🐸", "rana"]]) {
+  test(`launches the ${label} reaction and completes its hopping animation`, async ({ page }) => {
+    await mockRoom(page, true);
+    await expect(page.locator(".connection.en_directo")).toHaveCount(1);
+    await page.locator('[data-player-id="b"] .seat-main').click();
+    await page.getByRole("gridcell", { name: `Enviar ${label} a Berto` }).click();
+    const reaction = page.locator(`.reaction-effect[data-sender-id="a"][data-target-id="b"] .hopping-reaction[data-emoji="${emoji}"]`);
+    await expect(reaction).toHaveText(emoji);
+    await expect(reaction).toHaveCount(0, { timeout: 3000 });
+  });
+}

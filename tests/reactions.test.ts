@@ -4,8 +4,8 @@ import { advanceReactionBurst, MAX_REACTION_SCALE, MAX_REACTIONS_PER_OPEN, REACT
 import { reactionSchema } from "@/lib/validation";
 
 describe("selector simplificado de reacciones", () => {
-  it("contiene una única lista de quince emojis", () => {
-    expect(REACTIONS.map(option => option.emoji)).toEqual(["😂", "🔥", "👏", "🤔", "🎯", "☕", "💩", "🫏", "🐔", "🧠", "🏆", "🐸", "🦄", "🍌", "✈️"]);
+  it("contiene una única lista de dieciséis emojis", () => {
+    expect(REACTIONS.map(option => option.emoji)).toEqual(["😂", "🔥", "👏", "🤔", "🎯", "☕", "💩", "🫏", "🐔", "🧠", "🏆", "🐸", "🦄", "🍌", "✈️", "🐒"]);
   });
 
   it("acepta todas las reacciones visibles en la validación", () => {
@@ -31,9 +31,10 @@ describe("selector simplificado de reacciones", () => {
     expect(reactionScaleForHold(1250)).toBe(2);
   });
 
-  it("asigna una física distinta a pegajosos, avión y resto", () => {
+  it("asigna una física distinta a pegajosos, avión, animales que saltan y resto", () => {
     for (const emoji of ["💩", "🧠", "🍌"]) expect(reactionMotionKind(emoji)).toBe("sticky");
     expect(reactionMotionKind("✈️")).toBe("airplane");
+    for (const emoji of ["🐒", "🐸"]) expect(reactionMotionKind(emoji)).toBe("hop");
     for (const emoji of ["😂", "🔥", "🏆"]) expect(reactionMotionKind(emoji)).toBe("bounce");
   });
 });

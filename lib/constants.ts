@@ -12,5 +12,6 @@ export const REACTIONS = [
   { emoji: "💩", label: "poop" }, { emoji: "🫏", label: "donkey" }, { emoji: "🐔", label: "chicken" },
   { emoji: "🧠", label: "brain" }, { emoji: "🏆", label: "trophy" }, { emoji: "🐸", label: "frog" },
   { emoji: "🦄", label: "unicorn" }, { emoji: "🍌", label: "banana" }, { emoji: "✈️", label: "airplane" },
+  { emoji: "🐒", label: "monkey" },
 ] as const;
 export type VoteValue = (typeof DECK)[number];

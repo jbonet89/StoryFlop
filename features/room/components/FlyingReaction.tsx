@@ -82,6 +82,72 @@ function AirplaneReaction({ animation, scale, onComplete }: ReactionProps) {
     onAnimationComplete={() => onComplete(animation.eventId)}>{animation.emoji}</motion.span>;
 }
 
+function HoppingReaction({ animation, scale, onComplete }: ReactionProps) {
+  const isFrog = animation.emoji === "🐸";
+  const sway = isFrog ? .35 : 1;
+  const squashWidth = isFrog ? 1.24 : 1.14;
+  const squashHeight = isFrog ? .68 : .78;
+  const fromX = animation.from.x - EMOJI_OFFSET;
+  const fromY = animation.from.y - EMOJI_OFFSET;
+  const dx = animation.to.x - animation.from.x;
+  const dy = animation.to.y - animation.from.y;
+  const distance = Math.hypot(dx, dy);
+  const direction = dx < 0 ? -1 : 1;
+  const firstHeight = Math.min(110, Math.max(34, distance * (isFrog ? .26 : .22)));
+
+  // Three progressively shorter jumps, with a brief squash at each landing.
+  const jumps = [
+    { from: 0, to: .5, start: .06, end: .43, height: firstHeight },
+    { from: .5, to: .78, start: .48, end: .68, height: firstHeight * .56 },
+    { from: .78, to: 1, start: .72, end: .89, height: firstHeight * .38 },
+  ];
+  const frames = [
+    { time: 0, x: fromX, y: fromY, rotate: 0, scaleX: scale, scaleY: scale, opacity: 1 },
+    { time: .05, x: fromX, y: fromY + 3, rotate: -direction * 8 * sway, scaleX: scale * (squashWidth - .02), scaleY: scale * (squashHeight + .04), opacity: 1 },
+  ];
+
+  for (const jump of jumps) {
+    // Sample a parabola to keep horizontal velocity continuous through the apex.
+    for (let step = 0; step <= 8; step++) {
+      const t = step / 8;
+      const progress = jump.from + (jump.to - jump.from) * t;
+      const lift = 4 * jump.height * t * (1 - t);
+      const landing = step === 8;
+      const stretch = Math.sin(Math.PI * t);
+      frames.push({
+        time: jump.start + (jump.end - jump.start) * t,
+        x: fromX + dx * progress,
+        y: fromY + dy * progress - lift,
+        rotate: direction * sway * (landing ? 9 : -14 * Math.cos(Math.PI * t)),
+        scaleX: scale * (landing ? squashWidth : 1 - (isFrog ? .13 : .08) * stretch),
+        scaleY: scale * (landing ? squashHeight : 1 + (isFrog ? .21 : .12) * stretch),
+        opacity: 1,
+      });
+    }
+  }
+
+  // The final landing is the collision; recoil slightly before fading.
+  const toX = fromX + dx;
+  const toY = fromY + dy;
+  frames.push(
+    { time: .95, x: toX - direction * 7, y: toY - 5, rotate: -direction * 12 * sway, scaleX: scale, scaleY: scale, opacity: 1 },
+    { time: 1, x: toX - direction * 10, y: toY + 4, rotate: direction * 4 * sway, scaleX: scale * .85, scaleY: scale * .85, opacity: 0 },
+  );
+
+  return <motion.span className="flying-reaction hopping-reaction" data-emoji={animation.emoji}
+    initial={{ x: fromX, y: fromY, rotate: 0, scaleX: scale, scaleY: scale, opacity: 1 }}
+    animate={{
+      x: frames.map(frame => frame.x),
+      y: frames.map(frame => frame.y),
+      rotate: frames.map(frame => frame.rotate),
+      scaleX: frames.map(frame => frame.scaleX),
+      scaleY: frames.map(frame => frame.scaleY),
+      opacity: frames.map(frame => frame.opacity),
+    }}
+    transition={{ duration: isFrog ? 1.55 : 1.75, times: frames.map(frame => frame.time), ease: "linear" }}
+    onAnimationComplete={() => onComplete(animation.eventId)}>{animation.emoji}</motion.span>;
+}
+
 function BouncingReaction({ animation, scale, onComplete }: ReactionProps) {
   const fromX = animation.from.x - EMOJI_OFFSET;
   const fromY = animation.from.y - EMOJI_OFFSET;
@@ -108,6 +174,7 @@ function ReactionEffect({ animation, scale, onComplete, reduced }: ReactionProps
   const kind = reactionMotionKind(animation.emoji);
   if (kind === "sticky") return <StickyReaction animation={animation} scale={scale} onComplete={onComplete} />;
   if (kind === "airplane") return <AirplaneReaction animation={animation} scale={scale} onComplete={onComplete} />;
+  if (kind === "hop") return <HoppingReaction animation={animation} scale={scale} onComplete={onComplete} />;
   return <BouncingReaction animation={animation} scale={scale} onComplete={onComplete} />;
 }
 

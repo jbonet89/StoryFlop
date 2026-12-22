@@ -134,5 +134,8 @@
     "cookies": "Политика cookie",
     "settings": "Настройки рекламы",
     "providerPrivacy": "Конфиденциальность Adsterra"
+  },
+  "Reactions": {
+    "emoji": { "monkey": "обезьяна" }
   }
 }

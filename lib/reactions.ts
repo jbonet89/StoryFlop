@@ -4,13 +4,14 @@ export const REACTION_HOLD_THRESHOLD_MS = 400;
 export const REACTION_MAX_HOLD_MS = 2500;
 export const MAX_REACTION_SCALE = 3;
 
-export type ReactionMotionKind = "sticky" | "airplane" | "bounce";
+export type ReactionMotionKind = "sticky" | "airplane" | "hop" | "bounce";
 
 const STICKY_REACTIONS = new Set(["💩", "🧠", "🍌"]);
 
 export function reactionMotionKind(emoji: string): ReactionMotionKind {
   if (STICKY_REACTIONS.has(emoji)) return "sticky";
   if (emoji === "✈️") return "airplane";
+  if (emoji === "🐒" || emoji === "🐸") return "hop";
   return "bounce";
 }
 
