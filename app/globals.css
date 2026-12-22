@@ -670,3 +670,9 @@ label { display:block;font-size:12px;font-weight:750;margin:15px 0;color:#394540
 .advertising-consent-actions { display:flex;gap:10px;flex-wrap:wrap;flex:none; }
 .advertising-consent-actions button { min-height:42px;border:1px solid var(--green);border-radius:9px;background:white;color:var(--green);font-size:12px;font-weight:750;padding:10px 14px;cursor:pointer; }
 @media(max-width:700px) { .advertising-consent { flex-direction:column;align-items:stretch;padding:18px;gap:12px; } .advertising-consent-actions button { flex:1; } .adsterra-host { width:calc(100% - 28px); } }
+.avatar-field { min-width:0; }
+.avatar-field legend { display:flex;align-items:center;gap:7px; }
+.avatar-search-toggle { display:inline-grid;place-items:center;width:26px;height:26px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--muted);cursor:pointer; }
+.avatar-search-toggle:hover,.avatar-search-toggle[aria-expanded="true"] { color:var(--green);background:var(--mint);border-color:var(--green-2); }
+.avatar-search-input { margin:0 0 9px;padding:8px 11px;font-size:13px; }
+.avatar-search-empty { margin:6px 0;color:var(--muted);font-size:13px; }
