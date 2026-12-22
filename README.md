@@ -20,6 +20,10 @@ StoryFlop permite preparar historias, estimarlas de forma colaborativa y alcanza
 - Interfaz responsive y accesible.
 - Landing indexable en español, inglés, francés, italiano, alemán, portugués, catalán, euskera y ruso; las salas usan inglés como respaldo cuando falta una traducción operativa.
 
+## Guía de interfaz
+
+- Utiliza etiquetas de acción claras, sin flechas ni fechas en enlaces y botones. Mantén esta pauta en todos los idiomas.
+
 ## Tecnologías
 
 - [Next.js](https://nextjs.org/) y React

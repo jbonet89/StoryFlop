@@ -411,7 +411,7 @@ label { display:block;font-size:12px;font-weight:750;margin:15px 0;color:#394540
 }
 
 /* Public landing content */
-.landing-nav-links { display:flex;align-items:center;gap:22px;margin-left:auto;margin-right:28px; }
+.landing-nav-links { display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 18px;margin-left:auto;margin-right:20px; }
 .landing-nav-links a,.landing-footer a,.cookie-settings-link { color:var(--muted);font-size:11px;font-weight:700;text-decoration:none; }
 .landing-nav-links a:hover,.landing-footer a:hover,.cookie-settings-link:hover { color:var(--green); }
 .cookie-settings-link { margin:0;padding:0;border:0;background:transparent;cursor:pointer; }
@@ -519,7 +519,8 @@ label { display:block;font-size:12px;font-weight:750;margin:15px 0;color:#394540
 .legal-footer a:hover { color:var(--green); }
 
 @media (max-width:900px) {
-  .landing-nav-links { display:none; }
+  .landing-nav { flex-wrap:wrap;gap:14px; }
+  .landing-nav-links { order:1;width:100%;margin:0;gap:8px 16px;justify-content:flex-start; }
   .step-grid,.seo-feature-grid { grid-template-columns:1fr 1fr; }
   .use-case-grid { grid-template-columns:1fr;gap:0; }
 }
@@ -600,8 +601,10 @@ label { display:block;font-size:12px;font-weight:750;margin:15px 0;color:#394540
 .resource-related>a { display:block;margin:14px 0; }
 .resource-footer { max-width:960px;margin:65px auto 0;padding-top:22px;border-top:1px solid var(--line);display:flex;gap:14px 24px;flex-wrap:wrap; }
 .resource-footer a { font-size:12px;color:#52605a;text-decoration:none; }
-.landing-project-link { text-align:center;font-size:13px;margin:26px 0 0; }
-.landing-project-link a { color:var(--green); }
+.seo-cta.landing-project { width:100%;margin:24px 0 0;background:var(--green);box-shadow:none; }
+.landing-project span { color:var(--yellow); }
+.landing-project>a:hover { background:#ffd47d; }
+@media (max-width:760px) { .seo-cta.landing-project { flex-direction:column;align-items:flex-start;gap:22px;padding:28px 24px; } }
 .demo-workspace { border:1px solid var(--line);border-radius:22px;background:var(--card);padding:30px; }
 .demo-topline { display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:12px;font-weight:750;color:var(--green); }
 .demo-topline button { padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:transparent;cursor:pointer; }

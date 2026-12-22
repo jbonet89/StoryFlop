@@ -56,7 +56,7 @@ export function LandingPage() {
   }
 
   return <main className="landing">
-    <nav className="landing-nav"><Brand showTagline /><div className="landing-nav-links"><a href={href("/demo")}>{r("demoNav")}</a><a href={href("/recursos")}>{r("resourcesNav")}</a><a href="#como-funciona">{tSeo("navHow")}</a><a href="#preguntas">{tSeo("navFaq")}</a></div><div className="landing-nav-actions"><span className="live-pill"><Radio size={14} /> {t("realtime")}</span><LanguageSelector /></div></nav>
+    <nav className="landing-nav"><Brand showTagline /><div className="landing-nav-links"><a href={href("/demo")}>{r("demoNav")}</a><a href={href("/recursos")}>{r("resourcesNav")}</a><a href="#como-funciona">{tSeo("navHow")}</a><a href="#preguntas">{tSeo("navFaq")}</a><a href={href("/sobre-storyflop")}>{r("projectNav")}</a></div><div className="landing-nav-actions"><span className="live-pill"><Radio size={14} /> {t("realtime")}</span><LanguageSelector /></div></nav>
     <div className="landing-grid">
       <section className="hero-copy">
         <div className="eyebrow"><Sparkles size={15} /> {tBrand("tagline")}</div>
@@ -90,7 +90,14 @@ export function LandingPage() {
         <a className="resource-card" href={href("/recursos")}><span className="resource-eyebrow">{r("landingGuidesEyebrow")}</span><h3>{r("landingGuidesTitle")}</h3><p>{r("landingGuidesBody")}</p><span className="resource-card-link">{r("landingGuidesLink")}</span></a>
         <a className="resource-card" href={href("/recursos/plantilla-refinamiento")}><span className="resource-eyebrow">{r("landingTemplateEyebrow")}</span><h3>{r("landingTemplateTitle")}</h3><p>{r("landingTemplateBody")}</p><span className="resource-card-link">{r("useTemplate")}</span></a>
       </div>
-      <p className="landing-project-link"><a href={href("/sobre-storyflop")}>{r("projectNav")}</a></p>
+      <section className="seo-cta landing-project" aria-labelledby="project-title">
+        <div>
+          <span>{r("landingProjectEyebrow")}</span>
+          <h2 id="project-title">{r("landingProjectTitle")}</h2>
+          <p>{r("landingProjectBody")}</p>
+        </div>
+        <a href={href("/sobre-storyflop")}>{r("landingProjectLink")}</a>
+      </section>
     </section>
     <PlanningGuide />
     <section className="seo-section how-section" id="como-funciona">
@@ -143,6 +150,6 @@ export function LandingPage() {
         <a key={language} href={`/${language}`} hrefLang={language} lang={language}>{localeNames[language]}</a>
       ))}
     </nav>
-    <footer className="landing-footer"><span>{t("footerTime")}</span><nav aria-label={tSeo("footerNavLabel")}><a href="#guia">{tSeo("guideNav")}</a><a href="#como-funciona">{tSeo("navHow")}</a><a href="#funciones">{tSeo("navFeatures")}</a><a href="#preguntas">{tSeo("navFaq")}</a><a href="/aviso-legal">{tSeo("legalNotice")}</a><a href="/privacidad">{tSeo("privacyPolicy")}</a><a href="/cookies">{tSeo("cookiesPolicy")}</a><CookieSettingsButton>{tSeo("privacySettings")}</CookieSettingsButton></nav><span><Copy size={13} /> {t("footerShare")}</span></footer>
+    <footer className="landing-footer"><span>{t("footerTime")}</span><nav aria-label={tSeo("footerNavLabel")}><a href="#guia">{tSeo("guideNav")}</a><a href="#como-funciona">{tSeo("navHow")}</a><a href="#funciones">{tSeo("navFeatures")}</a><a href="#preguntas">{tSeo("navFaq")}</a><a href={href("/sobre-storyflop")}>{r("projectNav")}</a><a href="/aviso-legal">{tSeo("legalNotice")}</a><a href="/privacidad">{tSeo("privacyPolicy")}</a><a href="/cookies">{tSeo("cookiesPolicy")}</a><CookieSettingsButton>{tSeo("privacySettings")}</CookieSettingsButton></nav><span><Copy size={13} /> {t("footerShare")}</span></footer>
   </main>;
 }
