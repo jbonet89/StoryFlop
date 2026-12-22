@@ -194,7 +194,7 @@ export function PokerRoom({ snapshot, code, realtimeStatus }: { snapshot: RoomSn
         <RoundHistory rounds={snapshot.rounds} tasks={snapshot.tasks} members={snapshot.memberDirectory} participations={snapshot.participations} votes={snapshot.votes} />
       </section>
     </div>
-    <VotingDeck selected={myVote?.value} roundOpen={activeRound?.status === "voting"} observer={myCurrentMode === "observer"} onVote={(value: VoteValue) => { if (activeRound?.status === "voting" && myCurrentMode === "voter") void action(() => roomApi.castVote(activeRound.id, value)); }} />
+    <VotingDeck key={`${activeRound?.id}-${activeRound?.status}-${myCurrentMode}`} selected={myVote?.value} roundOpen={activeRound?.status === "voting"} observer={myCurrentMode === "observer"} onVote={(value: VoteValue) => activeRound?.status === "voting" && myCurrentMode === "voter" ? action(() => roomApi.castVote(activeRound.id, value)) : Promise.resolve(false)} />
     <FlyingReactions animations={animations} onComplete={removeAnimation} />
     <ConsensusConfetti originRef={tableRef} roundId={activeRound?.id} status={activeRound?.status} unanimous={hasUnanimousRound(currentVotes, currentParticipation)} />
     <span className="sr-only" aria-live="polite">{announcement}</span>
