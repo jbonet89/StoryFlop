@@ -129,6 +129,11 @@ export function LandingPage() {
           <details><summary>{tSeo("faq3Question")}</summary><p>{tSeo("faq3Answer")}</p></details>
           <details><summary>{tSeo("faq4Question")}</summary><p>{tSeo("faq4Answer")}</p></details>
           <details><summary>{tSeo("faq5Question")}</summary><p>{tSeo("faq5Answer")}</p></details>
+          <details><summary>{tSeo("faq6Question")}</summary><p>{tSeo("faq6Answer")}</p></details>
+          <details><summary>{tSeo("faq7Question")}</summary><p>{tSeo("faq7Answer")}</p></details>
+          <details><summary>{tSeo("faq8Question")}</summary><p>{tSeo("faq8Answer")}</p></details>
+          <details><summary>{tSeo("faq9Question")}</summary><p>{tSeo("faq9Answer")}</p></details>
+          <details><summary>{tSeo("faq10Question")}</summary><p>{tSeo("faq10Answer")}</p></details>
         </div>
           </div>
     </section>
