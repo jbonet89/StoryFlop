@@ -138,6 +138,8 @@
     "progress": "{voted} von {total} haben abgestimmt",
     "noVoters": "In dieser Runde gibt es keine Abstimmenden",
     "cardsRevealed": "Karten aufgedeckt",
+    "addFirstTask": "Erste Aufgabe hinzufügen",
+    "firstTaskPrompt": "Hier beginnt deine erste Schätzung",
     "chooseTask": "Aufgabe auswählen, um zu beginnen",
     "observerDot": "{name}: Beobachter",
     "participantCount": "{count} Teilnehmer",

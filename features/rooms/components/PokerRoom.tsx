@@ -4,7 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useQueryClient } from "@tanstack/react-query";
-import { ChevronLeft, ListTodo, MoreHorizontal, X } from "lucide-react";
+import { ChevronLeft, ListTodo, MoreHorizontal, Plus, X } from "lucide-react";
 import { Brand } from "@/components/Brand";
 import { LanguageSelector } from "@/components/LanguageSelector";
 import type { VoteValue } from "@/lib/constants";
@@ -64,6 +64,10 @@ export function PokerRoom({ snapshot, code, realtimeStatus }: { snapshot: RoomSn
   const [announcement, setAnnouncement] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
   const [mobileBacklogOpen, setMobileBacklogOpen] = useState(false);
+  const [addingTask, setAddingTask] = useState(false);
+  const [taskFlight, setTaskFlight] = useState<{ x: number; y: number; dx: number; dy: number; width: number; mobile: boolean } | null>(null);
+  const addTaskButtonRef = useRef<HTMLButtonElement>(null);
+  const mobileBacklogButtonRef = useRef<HTMLButtonElement>(null);
   const [changingMode, setChangingMode] = useState(false);
   const [inspectedTaskId, setInspectedTaskId] = useState<string | null>(null);
   const [taskDetailMode, setTaskDetailMode] = useState<TaskDetailMode>("view");
@@ -129,6 +133,24 @@ export function PokerRoom({ snapshot, code, realtimeStatus }: { snapshot: RoomSn
     try { await sendReaction(event); }
     catch (cause) { if (process.env.NODE_ENV === "development") console.error(cause); showError(tErrors(getErrorCode(cause))); }
   }
+  function openFirstTask(mobile: boolean) {
+    if (mobile) setMobileBacklogOpen(true);
+    setAddingTask(true);
+    setTaskFlight(null);
+  }
+  function flyToAddTask(button: HTMLButtonElement) {
+    const mobile = window.matchMedia("(max-width: 760px)").matches;
+    const target = mobile ? mobileBacklogButtonRef.current : addTaskButtonRef.current;
+    if (reducedMotion || !target || addingTask) {
+      openFirstTask(mobile);
+      return;
+    }
+    const start = button.getBoundingClientRect();
+    const end = target.getBoundingClientRect();
+    const x = start.left + start.width / 2;
+    const y = start.top + start.height / 2;
+    setTaskFlight({ x, y, dx: end.left + end.width / 2 - x, dy: end.top + end.height / 2 - y, width: start.width, mobile });
+  }
   function startTaskRound(taskId: string) {
     if (activeRound) {
       showError(tErrors("ACTIVE_ROUND_EXISTS"));
@@ -163,6 +185,7 @@ export function PokerRoom({ snapshot, code, realtimeStatus }: { snapshot: RoomSn
     requestAnimationFrame(() => inspectionOpenerRef.current?.focus());
   }, []);
   const removeAnimation = useCallback((eventId: string) => setAnimations(current => removeReactionAnimation(current, eventId)), []);
+  const showFirstTask = canFacilitate && snapshot.tasks.length === 0 && !activeRound;
   const statusText = activeRound?.status === "voting" ? (votingProgress.hasVoters ? t("progress", { voted: votingProgress.votedCount, total: votingProgress.voterCount }) : t("noVoters")) : activeRound?.status === "revealed" ? t("cardsRevealed") : t("chooseTask");
   const showCounterAsStatus = members.length > FELT_CARD_LIMIT && activeRound?.status === "voting" && votingProgress.hasVoters;
   const inspectedTask = snapshot.tasks.find(task => task.id === inspectedTaskId);
@@ -178,9 +201,9 @@ export function PokerRoom({ snapshot, code, realtimeStatus }: { snapshot: RoomSn
   const hostControls = canFacilitate && activeTask && activeRound ? <HostControls key={`${activeRound.id}-${activeRound.status}`} task={activeTask} round={activeRound} canReveal={canReveal} suggestedEstimate={suggestedFinalEstimate} onReveal={() => void action(() => roomApi.revealRound(activeRound.id))} onRestart={() => void action(() => roomApi.restartRound(activeRound.id))} onCancel={() => { if (confirm(t("cancelRoundConfirm"))) void action(() => roomApi.cancelRound(activeRound.id)); }} onFinalize={value => void action(() => roomApi.finalizeTask(activeTask.id, value))} /> : undefined;
 
   return <main className="room-app">
-    <header className="room-header"><div className="room-title"><Link href={`/${locale}`} aria-label={t("home")}><ChevronLeft /></Link><Brand /><span className="header-divider" /><div className="room-context"><strong>{snapshot.room.name}</strong><small>{t("code", { code })}</small></div></div><div className="room-actions"><button type="button" className="icon-button mobile-backlog-toggle" aria-label={t("openBacklog")} aria-expanded={mobileBacklogOpen} onClick={() => setMobileBacklogOpen(true)}><ListTodo /></button><ConnectionIndicator status={connectionStatus} /><InviteButton /><div className="room-menu-wrap"><button className="icon-button" aria-label={t("moreOptions")} aria-expanded={menuOpen} onClick={() => setMenuOpen(value => !value)}><MoreHorizontal /></button>{menuOpen && <div className="room-menu"><LanguageSelector compact /><hr /><FeedbackMenuLink locale={locale} label={t("proposeImprovement")} newTabLabel={t("opensNewTab")} onClick={() => setMenuOpen(false)} /><hr />{canFacilitate && <button onClick={() => { setMenuOpen(false); setParticipantsOpen(true); }}>{t("manageParticipants")}</button>}{isHost && <><strong>{t("transferHost")}</strong>{members.filter(member => member.id !== snapshot.me.id).map(member => <button key={member.id} onClick={() => { setMenuOpen(false); void action(() => roomApi.transferHost(snapshot.room.id, member.id)); }}>{member.avatar_key} {member.display_name}</button>)}<hr /><button className="danger" onClick={() => { if (confirm(t("closeConfirm"))) void action(async () => { await roomApi.closeRoom(snapshot.room.id); location.href = `/${locale}`; }); }}>{t("closeRoom")}</button></>}{!isHost && <button onClick={() => { if (confirm(t("leaveConfirm"))) void action(async () => { await roomApi.leaveRoom(snapshot.room.id); location.href = `/${locale}`; }); }}>{t("leaveRoom")}</button>}</div>}</div></div></header>
+    <header className="room-header"><div className="room-title"><Link href={`/${locale}`} aria-label={t("home")}><ChevronLeft /></Link><Brand /><span className="header-divider" /><div className="room-context"><strong>{snapshot.room.name}</strong><small>{t("code", { code })}</small></div></div><div className="room-actions"><button type="button" ref={mobileBacklogButtonRef} className="icon-button mobile-backlog-toggle" aria-label={t("openBacklog")} aria-expanded={mobileBacklogOpen} onClick={() => setMobileBacklogOpen(true)}><ListTodo /></button><ConnectionIndicator status={connectionStatus} /><InviteButton /><div className="room-menu-wrap"><button className="icon-button" aria-label={t("moreOptions")} aria-expanded={menuOpen} onClick={() => setMenuOpen(value => !value)}><MoreHorizontal /></button>{menuOpen && <div className="room-menu"><LanguageSelector compact /><hr /><FeedbackMenuLink locale={locale} label={t("proposeImprovement")} newTabLabel={t("opensNewTab")} onClick={() => setMenuOpen(false)} /><hr />{canFacilitate && <button onClick={() => { setMenuOpen(false); setParticipantsOpen(true); }}>{t("manageParticipants")}</button>}{isHost && <><strong>{t("transferHost")}</strong>{members.filter(member => member.id !== snapshot.me.id).map(member => <button key={member.id} onClick={() => { setMenuOpen(false); void action(() => roomApi.transferHost(snapshot.room.id, member.id)); }}>{member.avatar_key} {member.display_name}</button>)}<hr /><button className="danger" onClick={() => { if (confirm(t("closeConfirm"))) void action(async () => { await roomApi.closeRoom(snapshot.room.id); location.href = `/${locale}`; }); }}>{t("closeRoom")}</button></>}{!isHost && <button onClick={() => { if (confirm(t("leaveConfirm"))) void action(async () => { await roomApi.leaveRoom(snapshot.room.id); location.href = `/${locale}`; }); }}>{t("leaveRoom")}</button>}</div>}</div></div></header>
     {mobileBacklogOpen && <button type="button" className="mobile-backlog-backdrop" aria-label={t("closeBacklog")} onClick={() => setMobileBacklogOpen(false)} />}
-    <div className={`room-layout ${mobileBacklogOpen ? "backlog-open" : ""}`}><TaskList tasks={snapshot.tasks} activeTaskId={activeTask?.id} activeControls={hostControls} isHost={canFacilitate} onCreate={(draft: ValidatedTaskDraft) => action(() => roomApi.createTask(snapshot.room.id, draft.title, draft.description, draft.taskUrl))} onDelete={id => void deleteTask(id)} onClear={clearBacklog} onStart={taskId => { setMobileBacklogOpen(false); startTaskRound(taskId); }} onInspect={(task, mode) => { setMobileBacklogOpen(false); inspectTask(task.id, mode); }} onReorder={taskIds => action(() => roomApi.reorderTasks(snapshot.room.id, taskIds))} onClose={() => setMobileBacklogOpen(false)} />
+    <div className={`room-layout ${mobileBacklogOpen ? "backlog-open" : ""}`}><TaskList adding={addingTask} onAddingChange={setAddingTask} addButtonRef={addTaskButtonRef} tasks={snapshot.tasks} activeTaskId={activeTask?.id} activeControls={hostControls} isHost={canFacilitate} onCreate={(draft: ValidatedTaskDraft) => action(() => roomApi.createTask(snapshot.room.id, draft.title, draft.description, draft.taskUrl))} onDelete={id => void deleteTask(id)} onClear={clearBacklog} onStart={taskId => { setMobileBacklogOpen(false); startTaskRound(taskId); }} onInspect={(task, mode) => { setMobileBacklogOpen(false); inspectTask(task.id, mode); }} onReorder={taskIds => action(() => roomApi.reorderTasks(snapshot.room.id, taskIds))} onClose={() => setMobileBacklogOpen(false)} />
       <section className="table-stage"><div className="round-heading"><span>{activeRound ? t("round", { number: activeRound.round_number }) : t("tableReady")}</span><h1>{activeTask?.title ?? t("whatEstimate")}</h1>{activeTask?.description && <p><LinkedText text={activeTask.description} /></p>}</div>
         <ParticipationModeToggle preference={snapshot.me.default_participation_mode} currentMode={activeRound ? myCurrentMode : undefined} roundStatus={activeRound?.status} changing={changingMode} onChange={mode => void changeParticipationMode(mode)} />
         <AnimatePresence initial={false}>
@@ -188,13 +211,14 @@ export function PokerRoom({ snapshot, code, realtimeStatus }: { snapshot: RoomSn
             <RoundResults votes={currentVotes} participations={currentParticipation} />
           </motion.div>}
         </AnimatePresence>
-        <div ref={tableRef} className={`poker-table player-count-${Math.min(members.length, 12)} ${activeRound?.status === "revealed" ? "has-round-results" : ""}`}><div className="felt"><div className="felt-ring"><span>{activeRound?.status === "revealed" ? t("results") : activeRound ? t("votingInProgress") : t("brand")}</span>{!showCounterAsStatus && <strong>{statusText}</strong>}<FeltVoteProgress members={members} participations={currentParticipation} progress={votingProgress} roundActive={Boolean(activeRound)} /></div></div>
+        <div ref={tableRef} className={`poker-table player-count-${Math.min(members.length, 12)} ${activeRound?.status === "revealed" ? "has-round-results" : ""}`}><div className="felt"><div className="felt-ring"><span>{activeRound?.status === "revealed" ? t("results") : activeRound ? t("votingInProgress") : t("brand")}</span>{!showCounterAsStatus && <strong>{showFirstTask ? t("firstTaskPrompt") : statusText}</strong>}{showFirstTask && <div className="first-task-actions"><button type="button" className="first-task-button" disabled={Boolean(taskFlight)} onClick={event => flyToAddTask(event.currentTarget)}><Plus size={17} />{t("addFirstTask")}</button><InviteButton /></div>}{!showFirstTask && <FeltVoteProgress members={members} participations={currentParticipation} progress={votingProgress} roundActive={Boolean(activeRound)} />}</div></div>
           <div className="seat-grid">{members.slice(0, 12).map((member, index) => { const participation = currentParticipation.find(item => item.member_id === member.id); return <PlayerSeat key={member.id} member={member} position={positions[index]} compact={members.length > 8} isMe={member.id === snapshot.me.id} online={member.id === snapshot.me.id || presence.onlineIds.has(member.id)} participationMode={getMemberRoundMode(member, participation)} roundActive={Boolean(activeRound)} voted={participation?.has_voted ?? false} vote={currentVotes.find(vote => vote.member_id === member.id)} revealed={activeRound?.status === "revealed"} onReact={(emoji, scale) => void react(member.id, emoji, scale)} onEditProfile={() => setProfileOpen(true)} />; })}</div>
         </div>
         <RoundHistory rounds={snapshot.rounds} tasks={snapshot.tasks} members={snapshot.memberDirectory} participations={snapshot.participations} votes={snapshot.votes} />
       </section>
     </div>
     <VotingDeck key={`${activeRound?.id}-${activeRound?.status}-${myCurrentMode}`} selected={myVote?.value} roundOpen={activeRound?.status === "voting"} observer={myCurrentMode === "observer"} onVote={(value: VoteValue) => activeRound?.status === "voting" && myCurrentMode === "voter" ? action(() => roomApi.castVote(activeRound.id, value)) : Promise.resolve(false)} />
+    {taskFlight && <motion.div aria-hidden="true" className="first-task-flight" style={{ left: taskFlight.x, top: taskFlight.y }} initial={{ x: -taskFlight.width / 2, y: -22, width: taskFlight.width }} animate={{ x: taskFlight.dx - 18, y: taskFlight.dy - 18, width: 36, height: 36 }} transition={{ duration: .55, ease: [.22, 1, .36, 1] }} onAnimationComplete={() => openFirstTask(taskFlight.mobile)}><Plus size={17} /><motion.span initial={{ opacity: 1 }} animate={{ opacity: 0 }} transition={{ duration: .18 }}>{t("addFirstTask")}</motion.span></motion.div>}
     <FlyingReactions animations={animations} onComplete={removeAnimation} />
     <ConsensusConfetti originRef={tableRef} roundId={activeRound?.id} status={activeRound?.status} unanimous={hasUnanimousRound(currentVotes, currentParticipation)} />
     <span className="sr-only" aria-live="polite">{announcement}</span>

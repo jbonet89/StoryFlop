@@ -138,6 +138,8 @@
     "progress": "{total} lagunetik {voted}k bozkatu dute",
     "noVoters": "Ez dago bozkatzaile aktiborik txanda honetan",
     "cardsRevealed": "Kartak agerian",
+    "addFirstTask": "Lehen zeregina gehitu",
+    "firstTaskPrompt": "Zure lehen estimazioa hemen hasten da",
     "chooseTask": "Aukeratu zeregin bat hasteko",
     "observerDot": "{name}: behatzailea",
     "participantCount": "{count} parte-hartzaile",

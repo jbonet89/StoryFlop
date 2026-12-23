@@ -749,3 +749,27 @@ label { display:block;font-size:12px;font-weight:750;margin:15px 0;color:#394540
 .avatar-search-toggle:hover,.avatar-search-toggle[aria-expanded="true"] { color:var(--green);background:var(--mint);border-color:var(--green-2); }
 .avatar-search-input { margin:0 0 9px;padding:8px 11px;font-size:13px; }
 .avatar-search-empty { margin:6px 0;color:var(--muted);font-size:13px; }
+
+/* The empty table guides facilitators to the backlog. */
+.first-task-actions { display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:8px; }
+.first-task-button { display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:8px 17px;border:0;border-radius:9px;background:var(--yellow);color:#322608;font-size:13px;font-weight:800;cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,.2); }
+.first-task-button:hover { background:#ffd277; }
+.first-task-button:disabled { opacity:.65;cursor:default; }
+.first-task-actions .soft-button { color:#fff9e9;background:transparent;border-color:rgba(255,255,255,.4);min-height:36px;font-size:11px; }
+.first-task-actions .soft-button:hover { background:rgba(255,255,255,.12); }
+.panel-heading-actions .add-task-button { background:var(--green);color:white;border-color:var(--green); }
+.panel-heading-actions .add-task-button:hover { background:var(--green-2);color:white; }
+.first-task-flight { position:fixed;z-index:150;pointer-events:none;display:grid;place-items:center;width:44px;height:44px;border-radius:10px;background:var(--yellow);color:var(--green);box-shadow:0 5px 15px rgba(0,0,0,.25); }
+@media (max-width:760px) {
+  .first-task-actions { gap:5px;margin-top:5px; }
+  .first-task-button { padding-inline:12px;font-size:12px; }
+  .first-task-actions .soft-button { min-height:32px; }
+}
+.first-task-flight { display:flex;align-items:center;justify-content:center;gap:7px;overflow:hidden;white-space:nowrap;color:#322608;font-size:13px;font-weight:800; }
+.first-task-flight svg { flex:none; }
+.first-task-flight span { min-width:0;overflow:hidden; }
+.first-task-button:disabled { visibility:hidden; }
+@keyframes first-task-arrival { 0%,100% { transform:scale(1); } 50% { transform:scale(1.12); } }
+@media (prefers-reduced-motion:no-preference) {
+  .add-task-button[aria-expanded="true"],.mobile-backlog-toggle[aria-expanded="true"] { animation:first-task-arrival .32s ease-out; }
+}

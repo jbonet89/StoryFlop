@@ -245,6 +245,8 @@
     "progress": "{voted} de {total} han votat",
     "noVoters": "No hi ha votants en aquesta ronda",
     "cardsRevealed": "Cartes destapades",
+    "addFirstTask": "Afegir primera tasca",
+    "firstTaskPrompt": "La primera estimació comença aquí",
     "chooseTask": "Tria una tasca per començar",
     "observerDot": "{name}: observador",
     "participantCount": "{count} participants",

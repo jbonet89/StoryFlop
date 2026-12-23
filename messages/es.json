@@ -245,6 +245,8 @@
     "progress": "{voted} de {total} han votado",
     "noVoters": "No hay votantes en esta ronda",
     "cardsRevealed": "Cartas reveladas",
+    "addFirstTask": "Añadir primera tarea",
+    "firstTaskPrompt": "Tu primera estimación empieza aquí",
     "chooseTask": "Elige una tarea para empezar",
     "observerDot": "{name}: observador",
     "participantCount": "{count} participantes",
