@@ -130,7 +130,15 @@
     "historySourcesLabel": "Источники об истории Planning Poker",
     "historyOriginalSource": "Оригинальная статья Джеймса Греннинга"
   },
+  "Errors": {
+    "NO_ELIGIBLE_VOTERS": "Нужен хотя бы один голосующий. Перейдите в режим голосующего или пригласите участника перед началом раунда."
+  },
   "Room": {
+    "noEligibleVotersTitle": "Нет доступных голосующих",
+    "noEligibleVotersHelp": "Перейдите в режим голосующего или пригласите участника.",
+    "becomeVoter": "Стать голосующим",
+    "emptyRoundRecovery": "Отмените раунд и включите хотя бы одного голосующего перед повторным началом.",
+    "cancelEmptyRound": "Отменить раунд",
     "participantCount": "{count, plural, one {# участник} few {# участника} many {# участников} other {# участника}}",
     "proposeImprovement": "Предложить улучшение",
     "opensNewTab": "открывается в новой вкладке"

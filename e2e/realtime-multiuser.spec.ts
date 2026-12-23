@@ -131,7 +131,7 @@ test("asigna un sufijo cuando dos participantes eligen el mismo nombre", async (
   }
 });
 
-test("sincroniza votantes y observadores, elimina votos y conserva el histórico", async ({ browser, page }) => {
+test("sincroniza votantes y observadores, conserva los votos y evita rondas sin votantes", async ({ browser, page }) => {
   const contexts: BrowserContext[] = [];
   await page.goto("/");
   await page.getByLabel("Nombre de la sala").fill(`Modos ${Date.now()}`);
@@ -142,40 +142,42 @@ test("sincroniza votantes y observadores, elimina votos y conserva el histórico
 
   try {
     await setMode(page, "Observador");
+    await page.getByRole("button", { name: "Añadir tarea" }).click();
+    await page.getByLabel("Título", { exact: true }).fill("Modo por ronda");
+    await page.locator(".task-editor").getByRole("button", { name: "Añadir tarea", exact: true }).click();
+    const start = page.getByRole("button", { name: "Votar esta tarea: Modo por ronda", exact: true });
+    await expect(start).toBeDisabled();
+    await expect(page.getByText("No hay votantes disponibles", { exact: true })).toBeVisible();
+
     const participantA = await joinRoom(browser, roomUrl, "Berto"); contexts.push(participantA.context);
     const participantB = await joinRoom(browser, roomUrl, "Carla", 3); contexts.push(participantB.context);
     const pages = [page, participantA.page, participantB.page];
     await Promise.all(pages.map(current => expect(current.locator('[data-player-id]').filter({ hasText: "Host Ana" })).toContainText("Observador", { timeout: 10_000 })));
 
-    await page.getByRole("button", { name: "Añadir tarea" }).click();
-    await page.getByLabel("Título", { exact: true }).fill("Modo por ronda");
-    await page.locator(".task-editor").getByRole("button", { name: "Añadir tarea", exact: true }).click();
-    await page.getByRole("button", { name: "Votar esta tarea: Modo por ronda", exact: true }).click();
+    await expect(start).toBeEnabled();
+    await start.click();
     await expectVotingStatus(pages, "0 de 2 han votado");
-    await expect(page.getByText("Estás como observador en esta ronda. Actívate como votante para elegir una carta.", { exact: true })).toBeVisible();
+    await expect(page.getByText("Estás como observador en esta ronda. Puedes elegir ser votante para la próxima.", { exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Destapar cartas" })).toBeDisabled();
 
     await participantA.page.locator(".deck-cards").getByRole("button", { name: "5", exact: true }).click();
     await expectVotingStatus(pages, "1 de 2 han votado");
-    await Promise.all([
-      participantA.page.waitForEvent("dialog").then(current => current.accept()),
-      setMode(participantA.page, "Observador"),
-    ]);
-    await expectVotingStatus(pages, "0 de 1 han votado");
-    await Promise.all(pages.map(current => expect(current.locator('[data-player-id]').filter({ hasText: "Berto" })).toContainText("Observador", { timeout: 10_000 })));
+    await setMode(participantA.page, "Observador");
+    await expectVotingStatus(pages, "1 de 2 han votado");
+    await expect(participantA.page.getByText("Se aplicará a la próxima ronda.", { exact: true })).toBeVisible();
 
     const roomCode = new URL(roomUrl).pathname.split("/").pop()!;
     expect(roomCode).toMatch(/^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{8}$/);
-    const security = await probeDirectSecurity(participantA.page, roomCode, "Carla");
+    const security = await probeDirectSecurity(page, roomCode, "Carla");
     expect(security.castStatus).toBeGreaterThanOrEqual(400);
     expect(security.castBody).toContain("OBSERVER_CANNOT_VOTE");
     expect(security.patchStatus).toBeGreaterThanOrEqual(400);
 
     await participantB.page.locator(".deck-cards").getByRole("button", { name: "8", exact: true }).click();
-    await expectVotingStatus(pages, "1 de 1 han votado");
+    await expectVotingStatus(pages, "2 de 2 han votado");
     await page.getByRole("button", { name: "Destapar cartas" }).click();
     await Promise.all(pages.map(current => expect(current.getByText("Cartas reveladas", { exact: true })).toBeVisible({ timeout: 10_000 })));
-    await expect(page.locator(".stat-grid").getByText("1", { exact: true })).toBeVisible();
+    await expect(page.locator(".stat-grid").getByText("2", { exact: true })).toBeVisible();
 
     await setMode(participantA.page, "Votante");
     await page.getByRole("button", { name: "Nueva ronda" }).click();
@@ -188,14 +190,17 @@ test("sincroniza votantes y observadores, elimina votos y conserva el histórico
     await page.locator(".history").getByText(/Historial de rondas/).click();
     const firstRound = page.locator(".history-rounds article").filter({ hasText: "Ronda 1" });
     await expect(firstRound).toContainText("Berto");
-    await expect(firstRound).toContainText("Observador");
+    await expect(firstRound).toContainText("Host Ana");
 
     await setMode(participantA.page, "Observador");
     await setMode(participantB.page, "Observador");
-    await page.getByRole("button", { name: "Nueva ronda" }).click();
-    await expectVotingStatus(pages, "No hay votantes en esta ronda");
-    await expect(page.getByRole("button", { name: "Destapar cartas" })).toBeDisabled();
+    const restart = page.getByRole("button", { name: "Nueva ronda" });
+    await expect(restart).toBeDisabled();
+    await expect(page.getByText("Se necesita al menos un votante.", { exact: false })).toBeVisible();
+    await expect(page.getByText("Cartas reveladas", { exact: true })).toBeVisible();
     await setMode(participantB.page, "Votante");
+    await expect(restart).toBeEnabled();
+    await restart.click();
     await expectVotingStatus(pages, "0 de 1 han votado");
   } finally {
     await Promise.all(contexts.map(context => context.close()));

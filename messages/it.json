@@ -130,7 +130,15 @@
     "historySourcesLabel": "Fonti sulla storia del Planning Poker",
     "historyOriginalSource": "Articolo originale di James Grenning"
   },
+  "Errors": {
+    "NO_ELIGIBLE_VOTERS": "Serve almeno un votante. Passa alla modalità votante o invita qualcuno prima di iniziare."
+  },
   "Room": {
+    "noEligibleVotersTitle": "Nessun votante disponibile",
+    "noEligibleVotersHelp": "Passa alla modalità votante o invita qualcuno per iniziare.",
+    "becomeVoter": "Diventa votante",
+    "emptyRoundRecovery": "Annulla il turno e attiva almeno un votante prima di ricominciare.",
+    "cancelEmptyRound": "Annulla turno",
     "participantCount": "{count} partecipanti",
     "proposeImprovement": "Proponi un miglioramento",
     "opensNewTab": "si apre in una nuova scheda"

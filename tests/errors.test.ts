@@ -7,6 +7,10 @@ describe("error mapping", () => {
     expect(getErrorCode(new Error("ACTIVE_ROUND_EXISTS"))).toBe("ACTIVE_ROUND_EXISTS");
   });
 
+  it("maps the zero-voter error", () => {
+    expect(getErrorCode(new Error("NO_ELIGIBLE_VOTERS"))).toBe("NO_ELIGIBLE_VOTERS");
+  });
+
   it("distinguishes facilitation and room-governance failures", () => {
     expect(getErrorCode(new Error("FACILITATOR_ONLY"))).toBe("FACILITATOR_ONLY");
     expect(getErrorCode(new Error("HOST_PROTECTED"))).toBe("HOST_PROTECTED");

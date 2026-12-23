@@ -139,7 +139,15 @@
     "historySourcesLabel": "Sources sur l’histoire du Planning Poker",
     "historyOriginalSource": "Article original de James Grenning"
   },
+  "Errors": {
+    "NO_ELIGIBLE_VOTERS": "Il faut au moins un votant. Passez en mode votant ou invitez quelqu’un avant de commencer."
+  },
   "Room": {
+    "noEligibleVotersTitle": "Aucun votant disponible",
+    "noEligibleVotersHelp": "Passez en mode votant ou invitez quelqu’un pour commencer.",
+    "becomeVoter": "Devenir votant",
+    "emptyRoundRecovery": "Annulez la manche et activez au moins un votant avant de recommencer.",
+    "cancelEmptyRound": "Annuler la manche",
     "participantCount": "{count} participants",
     "proposeImprovement": "Proposer une amélioration",
     "opensNewTab": "s’ouvre dans un nouvel onglet"

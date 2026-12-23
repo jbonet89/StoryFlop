@@ -781,3 +781,19 @@ label { display:block;font-size:12px;font-weight:750;margin:15px 0;color:#394540
   .first-task-return { transform-origin:center bottom;animation:first-task-sprout .55s cubic-bezier(.22,1,.36,1) both; }
   .add-task-button[aria-expanded="true"],.mobile-backlog-toggle[aria-expanded="true"] { animation:first-task-arrival .32s ease-out; }
 }
+
+/* A short entrance for the backlog editor and clear waiting states. */
+@keyframes task-editor-show-in {
+  from { opacity:0;transform:translateY(-7px) scale(.98); }
+  to { opacity:1;transform:translateY(0) scale(1); }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .task-panel>.task-editor { transform-origin:top center;animation:task-editor-show-in .2s cubic-bezier(.22,1,.36,1) both; }
+}
+.no-voters-notice { margin:0 4px 12px;padding:10px 12px;border-radius:8px;background:#fff0d3;color:#704b10;font-size:11px;line-height:1.45; }
+.vote-task-button:disabled,.vote-task-button:disabled:hover { background:#e9e7e0!important;color:#777e79!important;cursor:not-allowed; }
+.felt-recovery { display:flex;flex-direction:column;align-items:center;gap:7px;max-width:min(270px,90%); }
+.felt-recovery p { color:#f6e8ca;font-size:12px;line-height:1.4;margin:0;text-wrap:balance; }
+.felt-recovery .first-task-button { min-height:38px; }
+.felt-recovery .first-task-button:disabled { opacity:.65;cursor:wait; }
+.task-inline-controls .host-controls button:disabled { opacity:.5;cursor:not-allowed; }

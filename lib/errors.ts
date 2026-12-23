@@ -1,7 +1,7 @@
 export const errorCodes = [
   "ROOM_NOT_FOUND", "ROOM_CLOSED", "NOT_A_ROOM_MEMBER", "HOST_ONLY", "FACILITATOR_ONLY",
   "HOST_PROTECTED", "MEMBER_REMOVE_NOT_ALLOWED", "MEMBER_ROLE_INVALID",
-  "OBSERVER_CANNOT_VOTE", "ROUND_NOT_OPEN", "ACTIVE_ROUND_EXISTS", "INVALID_TASK_URL",
+  "OBSERVER_CANNOT_VOTE", "ROUND_NOT_OPEN", "ACTIVE_ROUND_EXISTS", "NO_ELIGIBLE_VOTERS", "INVALID_TASK_URL",
   "TASK_TITLE_REQUIRED", "REACTION_RATE_LIMITED", "NETWORK_ERROR",
   "COPY_FAILED", "PARTICIPATION_CHANGE_FAILED", "UNKNOWN_ERROR",
 ] as const;
@@ -22,6 +22,7 @@ export function getErrorCode(error: unknown): ErrorCode {
   if (/member_role_invalid/.test(normalized)) return "MEMBER_ROLE_INVALID";
   if (/observer_cannot_vote|observador.*vot/.test(normalized)) return "OBSERVER_CANNOT_VOTE";
   if (/round_not_open|ronda no está abierta|ronda no esta abierta|votación está cerrada/.test(normalized)) return "ROUND_NOT_OPEN";
+  if (/no_eligible_voters/.test(normalized)) return "NO_ELIGIBLE_VOTERS";
   if (/active_round_exists|ya existe una ronda activa|ronda.*en curso/.test(normalized)) return "ACTIVE_ROUND_EXISTS";
   if (/invalid_task_url|url.*no válida|url.*no valida/.test(normalized)) return "INVALID_TASK_URL";
   if (/task_title_required|título.*obligatorio|titulo.*obligatorio/.test(normalized)) return "TASK_TITLE_REQUIRED";
