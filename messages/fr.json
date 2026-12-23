@@ -142,6 +142,9 @@
   "Errors": {
     "NO_ELIGIBLE_VOTERS": "Il faut au moins un votant. Passez en mode votant ou invitez quelqu’un avant de commencer."
   },
+  "Voting": {
+    "confirmEstimate": "Confirmer l’estimation"
+  },
   "Room": {
     "noEligibleVotersTitle": "Aucun votant disponible",
     "noEligibleVotersHelp": "Passez en mode votant ou invitez quelqu’un pour commencer.",

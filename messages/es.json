@@ -399,6 +399,7 @@
     "needVote": "Hace falta al menos un voto para revelar.",
     "newRound": "Nueva ronda",
     "finalEstimate": "Estimación final",
+    "confirmEstimate": "Confirmar estimación",
     "finishTask": "Finalizar tarea",
     "observerMessage": "Estás como observador en esta ronda. Puedes elegir ser votante para la próxima.",
     "waitingRound": "Esperando una ronda",

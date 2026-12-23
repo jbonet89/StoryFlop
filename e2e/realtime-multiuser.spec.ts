@@ -158,7 +158,7 @@ test("sincroniza votantes y observadores, conserva los votos y evita rondas sin 
     await start.click();
     await expectVotingStatus(pages, "0 de 2 han votado");
     await expect(page.getByText("Estás como observador en esta ronda. Puedes elegir ser votante para la próxima.", { exact: true })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Destapar cartas" })).toBeDisabled();
+    await expect(page.locator(".felt").getByRole("button", { name: "Destapar cartas" })).toBeDisabled();
 
     await participantA.page.locator(".deck-cards").getByRole("button", { name: "5", exact: true }).click();
     await expectVotingStatus(pages, "1 de 2 han votado");
@@ -175,18 +175,18 @@ test("sincroniza votantes y observadores, conserva los votos y evita rondas sin 
 
     await participantB.page.locator(".deck-cards").getByRole("button", { name: "8", exact: true }).click();
     await expectVotingStatus(pages, "2 de 2 han votado");
-    await page.getByRole("button", { name: "Destapar cartas" }).click();
+    await page.locator(".felt").getByRole("button", { name: "Destapar cartas" }).click();
     await Promise.all(pages.map(current => expect(current.getByText("Cartas reveladas", { exact: true })).toBeVisible({ timeout: 10_000 })));
     await expect(page.locator(".stat-grid").getByText("2", { exact: true })).toBeVisible();
 
     await setMode(participantA.page, "Votante");
-    await page.getByRole("button", { name: "Nueva ronda" }).click();
+    await page.locator(".felt").getByRole("button", { name: "Nueva ronda" }).click();
     await expectVotingStatus(pages, "0 de 2 han votado");
 
     await participantA.page.locator(".deck-cards").getByRole("button", { name: "5", exact: true }).click();
     await participantB.page.locator(".deck-cards").getByRole("button", { name: "8", exact: true }).click();
     await expectVotingStatus(pages, "2 de 2 han votado");
-    await page.getByRole("button", { name: "Destapar cartas" }).click();
+    await page.locator(".felt").getByRole("button", { name: "Destapar cartas" }).click();
     await page.locator(".history").getByText(/Historial de rondas/).click();
     const firstRound = page.locator(".history-rounds article").filter({ hasText: "Ronda 1" });
     await expect(firstRound).toContainText("Berto");
@@ -194,7 +194,7 @@ test("sincroniza votantes y observadores, conserva los votos y evita rondas sin 
 
     await setMode(participantA.page, "Observador");
     await setMode(participantB.page, "Observador");
-    const restart = page.getByRole("button", { name: "Nueva ronda" });
+    const restart = page.locator(".felt").getByRole("button", { name: "Nueva ronda" });
     await expect(restart).toBeDisabled();
     await expect(page.getByText("Se necesita al menos un votante.", { exact: false })).toBeVisible();
     await expect(page.getByText("Cartas reveladas", { exact: true })).toBeVisible();
@@ -202,6 +202,15 @@ test("sincroniza votantes y observadores, conserva los votos y evita rondas sin 
     await expect(restart).toBeEnabled();
     await restart.click();
     await expectVotingStatus(pages, "0 de 1 han votado");
+    await participantB.page.locator(".deck-cards").getByRole("button", { name: "8", exact: true }).click();
+    await expectVotingStatus(pages, "1 de 1 han votado");
+    await page.locator(".felt").getByRole("button", { name: "Destapar cartas" }).click();
+    const confirmEstimate = page.locator(".felt").getByRole("button", { name: "Confirmar estimación" });
+    await expect(confirmEstimate).toBeEnabled();
+    await expect(participantB.page.getByRole("button", { name: "Confirmar estimación" })).toHaveCount(0);
+    await page.locator(".felt").getByLabel("Estimación final").selectOption("5");
+    await confirmEstimate.click();
+    await expect(page.locator(".completed-task .final-estimate")).toContainText("5");
   } finally {
     await Promise.all(contexts.map(context => context.close()));
   }

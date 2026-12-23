@@ -399,6 +399,7 @@
     "needVote": "At least one vote is required to reveal.",
     "newRound": "New round",
     "finalEstimate": "Final estimate",
+    "confirmEstimate": "Confirm estimate",
     "finishTask": "Complete task",
     "observerMessage": "You are an observer this round. You can choose to vote starting next round.",
     "waitingRound": "Waiting for a round",

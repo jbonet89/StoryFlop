@@ -399,6 +399,7 @@
     "needVote": "Cal almenys un vot per destapar.",
     "newRound": "Ronda nova",
     "finalEstimate": "Estimació final",
+    "confirmEstimate": "Confirmar estimació",
     "finishTask": "Finalitzar la tasca",
     "observerMessage": "Ets observador en aquesta ronda. Pots triar ser votant a la següent.",
     "waitingRound": "Esperant una ronda",

@@ -377,15 +377,6 @@ label { display:block;font-size:12px;font-weight:750;margin:15px 0;color:#394540
 /* Always-visible round actions and compact participation control */
 .task-panel { position:sticky;top:68px;align-self:start;height:calc(100dvh - 68px);overflow-y:auto;padding-bottom:24px; }
 .mobile-backlog-toggle,.mobile-backlog-close,.mobile-backlog-backdrop { display:none; }
-.task-item.has-inline-controls { flex-wrap:wrap;border:1px solid #cbdcd2;background:#e7eee9;box-shadow:0 5px 14px rgba(25,45,37,.06); }
-.task-item.has-inline-controls>.task-select { min-width:0; }
-.task-inline-controls { box-sizing:border-box;flex:0 0 100%;min-width:0;padding:0 8px 9px; }
-.task-inline-controls .host-controls { width:100%;margin:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;text-align:left; }
-.task-inline-controls .host-controls button { width:100%;min-width:0;height:34px;padding:0 7px;border-radius:8px;font-size:10px;box-shadow:none; }
-.task-inline-controls .host-controls>span { grid-column:1/-1;width:auto;color:var(--muted);font-size:9px;line-height:1.35; }
-.task-inline-controls .host-controls.final { grid-template-columns:1fr; }
-.task-inline-controls .host-controls.final label { margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px;align-items:center;font-size:10px; }
-.task-inline-controls .host-controls.final select { width:100%;height:34px;margin:0;padding:5px 7px;font-size:11px; }
 .vote-task-button { background:#e1ebe5;color:var(--green); }
 .vote-task-button:hover { background:var(--green)!important;color:white!important; }
 
@@ -421,8 +412,6 @@ label { display:block;font-size:12px;font-weight:750;margin:15px 0;color:#394540
   .room-layout.backlog-open .participation-control { display:none; }
   .task-list { flex-direction:column;overflow:visible;padding-bottom:0; }
   .task-item { min-width:0;width:100%; }
-  .task-item.has-inline-controls { min-width:0; }
-  .task-inline-controls { padding-left:8px; }
   .participation-control { top:66px;right:8px; }
   .participation-control .participation-options button { padding:5px 7px;font-size:9px; }
   .participation-tooltip { width:min(285px,calc(100vw - 16px)); }
@@ -796,4 +785,46 @@ label { display:block;font-size:12px;font-weight:750;margin:15px 0;color:#394540
 .felt-recovery p { color:#f6e8ca;font-size:12px;line-height:1.4;margin:0;text-wrap:balance; }
 .felt-recovery .first-task-button { min-height:38px; }
 .felt-recovery .first-task-button:disabled { opacity:.65;cursor:wait; }
-.task-inline-controls .host-controls button:disabled { opacity:.5;cursor:not-allowed; }
+
+/* The facilitator's next action lives on the felt, alongside the round. */
+.has-host-controls .felt-ring { width:min(340px,88%); }
+.table-host-controls { display:grid;justify-items:center;gap:6px;margin:9px auto 0;width:100%; }
+.table-host-controls .table-round-primary { min-height:44px;padding:8px 18px;font-size:13px;font-weight:800;max-width:100%;line-height:1.2; }
+.table-host-controls .table-round-primary:disabled { background:#b9ae87;color:#433e2e;opacity:1;box-shadow:none; }
+.table-host-controls .table-round-help { color:#f0e2c8;font-size:11px;line-height:1.3;text-wrap:balance;max-width:260px; }
+.table-host-controls .table-round-secondary { min-height:32px;display:inline-flex;justify-content:center;align-items:center;gap:6px;padding:4px 10px;border:1px solid rgba(255,255,255,.32);border-radius:8px;background:transparent;color:#fff9e9;font-size:11px;font-weight:700;cursor:pointer; }
+.table-host-controls .table-round-secondary:hover:not(:disabled) { background:rgba(255,255,255,.12); }
+.table-host-controls.final .table-estimate-label { color:#fff9e9;font-size:12px;font-weight:750;display:flex;align-items:center;gap:9px;margin:0; }
+.table-host-controls.final .table-estimate-label select { width:70px;min-height:40px;padding:5px 8px;border:1px solid #e6d6aa;border-radius:8px;background:#fff9e9;color:var(--green);font-family:var(--font-instrument-serif),Georgia,serif;font-size:23px;text-align:center; }
+.table-host-controls.final { gap:8px; }
+.table-host-controls.final .table-round-help { max-width:260px; }
+@media (max-width:760px) {
+  .facilitator-stage { display:flex;flex-direction:column; }
+  .facilitator-stage .poker-table { width:100%; }
+  .facilitator-stage .round-results-reveal { order:1; }
+  .facilitator-stage .history { order:2;width:100%; }
+  .has-host-controls .felt-ring { width:86%; }
+  .has-host-controls .felt-ring>strong { margin-block:5px; }
+  .table-host-controls { gap:5px;margin-top:6px; }
+  .table-host-controls .table-round-primary { padding-inline:12px;font-size:12px; }
+  .table-host-controls .table-round-secondary { min-height:36px; }
+  .table-host-controls.final { gap:6px; }
+  .table-host-controls .table-round-help { font-size:10px; }
+}
+
+@media (max-width:760px) {
+  .facilitator-stage .poker-table.has-host-controls {
+    --top-seat-rows:1;--mobile-seat-row:64px;
+    min-height:0;height:auto;display:block;margin:0 auto 12px;
+  }
+  .facilitator-stage .poker-table.has-host-controls:is(.player-count-5,.player-count-6,.player-count-7,.player-count-8) { --top-seat-rows:2; }
+  .facilitator-stage .poker-table.has-host-controls:is(.player-count-9,.player-count-10,.player-count-11,.player-count-12) { --top-seat-rows:3; }
+  .has-host-controls .felt { top:calc(var(--top-seat-rows) * var(--mobile-seat-row) + 12px);left:3%;width:94%;height:245px; }
+  .has-host-controls .seat-grid {
+    position:relative;inset:auto;height:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(var(--top-seat-rows),var(--mobile-seat-row)) 270px;grid-auto-rows:var(--mobile-seat-row);gap:0 8px;align-items:start;justify-items:center;align-content:start;
+  }
+  .has-host-controls .seat-grid::before { content:"";grid-column:1/-1;grid-row:calc(var(--top-seat-rows) + 1); }
+  .has-host-controls .seat-grid .player-seat:nth-child(n) { position:relative;left:auto;top:auto;width:auto;margin:3px 0 0;transform:none; }
+  .has-host-controls.player-count-1 .seat-grid .player-seat { grid-column:1/-1; }
+}
+.facilitator-results { --voting-dock-space:0px; }

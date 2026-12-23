@@ -1,5 +1,5 @@
 "use client";
-import { useState, type ReactNode, type Ref } from "react";
+import { useState, type Ref } from "react";
 import { useTranslations } from "next-intl";
 import { Check, ListTodo, MoreHorizontal, Play, Plus, Trash2, X } from "lucide-react";
 import type { PokerTask } from "@/lib/types";
@@ -10,11 +10,10 @@ import { TaskForm } from "./TaskForm";
 import type { TaskDetailMode } from "./TaskDetailDrawer";
 
 export function TaskList({
-  tasks, activeTaskId, activeControls, isHost, onCreate, onDelete, onClear, onStart, onInspect, onReorder, onClose, adding, onAddingChange, onCancelAdding, addButtonRef, canStartRound,
+  tasks, activeTaskId, isHost, onCreate, onDelete, onClear, onStart, onInspect, onReorder, onClose, adding, onAddingChange, onCancelAdding, addButtonRef, canStartRound,
 }: {
   tasks: PokerTask[];
   activeTaskId?: string;
-  activeControls?: ReactNode;
   isHost: boolean;
   onCreate: (draft: ValidatedTaskDraft) => Promise<boolean>;
   onDelete: (taskId: string) => void;
@@ -51,7 +50,7 @@ export function TaskList({
       const completed = estimate !== null;
       const menuOpen = menuTaskId === task.id;
       const isActive = task.id === activeTaskId;
-      return <article key={task.id} className={`task-item ${isActive ? "active" : ""} ${isActive && activeControls ? "has-inline-controls" : ""} ${completed ? "completed-task" : ""}`}>
+      return <article key={task.id} className={`task-item ${isActive ? "active" : ""} ${completed ? "completed-task" : ""}`}>
         <button className="task-select" onClick={() => onInspect(task)} aria-label={t("inspect", { title: task.title })}><span className={`task-status ${task.status}`}>{completed ? <Check size={11} /> : task.sort_order + 1}</span><span className="task-copy"><strong>{task.title}</strong><small>{t(`status.${task.status}`)}</small></span>{estimate && <span className="final-estimate" aria-label={t("acceptedEstimate", { estimate: estimate.value })}><small>{t("estimate")}</small><b>{estimate.value}</b></span>}</button>
         {isHost && <div className="task-card-actions">{task.status === "pending" && <button className="vote-task-button" disabled={!canStartRound} onClick={() => onStart(task.id)} aria-label={t("voteTaskLabel", { title: task.title })} title={canStartRound ? t("voteTask") : tErrors("NO_ELIGIBLE_VOTERS")}><Play size={15} fill="currentColor" /></button>}<button className="task-menu-button" onClick={() => setMenuTaskId(menuOpen ? null : task.id)} aria-label={t("actions", { title: task.title })} aria-expanded={menuOpen}><MoreHorizontal size={16} /></button>{menuOpen && <div className="task-action-menu">
           <button onClick={() => { setMenuTaskId(null); onInspect(task, "edit"); }}>{t("edit")}</button>
@@ -64,7 +63,6 @@ export function TaskList({
           <button disabled={index === tasks.length - 1} onClick={() => void reorder(task.id, "end")}>{t("moveEnd")}</button>
           <hr /><button className="danger" onClick={() => { setMenuTaskId(null); onDelete(task.id); }}><Trash2 size={13} />{t("delete")}</button>
         </div>}</div>}
-        {isActive && activeControls && <div className="task-inline-controls">{activeControls}</div>}
       </article>;
     })}</div>
   </aside>;

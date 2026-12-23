@@ -399,6 +399,7 @@
     "needVote": "Zum Aufdecken ist mindestens eine Stimme nötig.",
     "newRound": "Neue Runde",
     "finalEstimate": "Endschätzung",
+    "confirmEstimate": "Schätzung bestätigen",
     "finishTask": "Aufgabe abschließen",
     "observerMessage": "Du bist in dieser Runde Beobachter. Du kannst ab der nächsten Runde abstimmen.",
     "waitingRound": "Warten auf eine Runde",
