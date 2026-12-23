@@ -10,7 +10,7 @@ import { TaskForm } from "./TaskForm";
 import type { TaskDetailMode } from "./TaskDetailDrawer";
 
 export function TaskList({
-  tasks, activeTaskId, activeControls, isHost, onCreate, onDelete, onClear, onStart, onInspect, onReorder, onClose, adding, onAddingChange, addButtonRef,
+  tasks, activeTaskId, activeControls, isHost, onCreate, onDelete, onClear, onStart, onInspect, onReorder, onClose, adding, onAddingChange, onCancelAdding, addButtonRef,
 }: {
   tasks: PokerTask[];
   activeTaskId?: string;
@@ -25,6 +25,7 @@ export function TaskList({
   onClose?: () => void;
   adding: boolean;
   onAddingChange: (adding: boolean) => void;
+  onCancelAdding: () => void;
   addButtonRef: Ref<HTMLButtonElement>;
 }) {
   const t = useTranslations("Tasks");
@@ -40,8 +41,8 @@ export function TaskList({
     await onReorder(next);
   }
 
-  return <aside className="task-panel"><div className="panel-heading"><div><span>{t("backlog")}</span><h2>{t("count", { count: tasks.length })}</h2></div><div className="panel-heading-actions">{isHost && <>{tasks.length > 0 && <button className="icon-button danger-icon" onClick={onClear} aria-label={t("clearBacklog")} title={t("clearBacklog")}><Trash2 size={16} /></button>}<button ref={addButtonRef} className="icon-button add-task-button" onClick={() => onAddingChange(!adding)} aria-label={t("add")} aria-expanded={adding}><Plus size={18} /></button></>}<button type="button" className="icon-button mobile-backlog-close" onClick={onClose} aria-label={t("closeBacklog")}><X size={18} /></button></div></div>
-    {adding && <TaskForm submitLabel={tEditor("addTask")} onCancel={() => onAddingChange(false)} onSave={async draft => { const saved = await onCreate(draft); if (saved) onAddingChange(false); return saved; }} />}
+  return <aside className="task-panel"><div className="panel-heading"><div><span>{t("backlog")}</span><h2>{t("count", { count: tasks.length })}</h2></div><div className="panel-heading-actions">{isHost && <>{tasks.length > 0 && <button className="icon-button danger-icon" onClick={onClear} aria-label={t("clearBacklog")} title={t("clearBacklog")}><Trash2 size={16} /></button>}<button ref={addButtonRef} className="icon-button add-task-button" onClick={() => adding ? onCancelAdding() : onAddingChange(true)} aria-label={t("add")} aria-expanded={adding}><Plus size={18} /></button></>}<button type="button" className="icon-button mobile-backlog-close" onClick={onClose} aria-label={t("closeBacklog")}><X size={18} /></button></div></div>
+    {adding && <TaskForm submitLabel={tEditor("addTask")} onCancel={onCancelAdding} onSave={async draft => { const saved = await onCreate(draft); if (saved) onAddingChange(false); return saved; }} />}
     <div className="task-list">{tasks.length === 0 ? <div className="empty-tasks"><ListTodo /><strong>{t("empty")}</strong><p>{isHost ? t("emptyHost") : t("emptyGuest")}</p></div> : tasks.map((task, index) => {
       const estimate = getFinalEstimate(task);
       const completed = estimate !== null;
