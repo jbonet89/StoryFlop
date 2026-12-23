@@ -44,11 +44,13 @@ export function PokerRoom({ snapshot, code, realtimeStatus }: { snapshot: RoomSn
   const tErrors = useTranslations("Errors");
   const queryClient = useQueryClient();
   const tableRef = useRef<HTMLDivElement>(null);
+  const roomLayoutRef = useRef<HTMLDivElement>(null);
   const reducedMotion = useReducedMotion();
   const presence = usePresence(snapshot.room.id, snapshot.me.id);
   const isHost = snapshot.me.role === "host";
   const canFacilitate = canFacilitateRoom(snapshot.me.role);
   const activeRound = snapshot.rounds.find(round => round.status === "voting" || round.status === "revealed");
+  const activeRoundId = activeRound?.id;
   const activeTask = snapshot.tasks.find(task => task.id === activeRound?.task_id) ?? snapshot.tasks.find(task => task.status === "voting" || task.status === "revealed");
   const currentVotes = snapshot.votes.filter(vote => vote.round_id === activeRound?.id);
   const currentParticipation = snapshot.participations.filter(item => item.round_id === activeRound?.id);
@@ -127,6 +129,12 @@ export function PokerRoom({ snapshot, code, realtimeStatus }: { snapshot: RoomSn
       document.removeEventListener("keydown", closeOnEscape);
     };
   }, [mobileBacklogOpen, closeMobileBacklog]);
+
+  useEffect(() => {
+    if (activeRoundId && window.matchMedia("(max-width: 760px)").matches) {
+      roomLayoutRef.current?.scrollTo({ top: 0 });
+    }
+  }, [activeRoundId]);
 
   const invalidate = useCallback(() => queryClient.invalidateQueries({ queryKey: ["room", code], exact: true }), [code, queryClient]);
   const showError = useCallback((message: string) => setToast({ id: Date.now(), message }), [setToast]);
@@ -241,9 +249,9 @@ export function PokerRoom({ snapshot, code, realtimeStatus }: { snapshot: RoomSn
   return <main className={`room-app${facilitatorResults ? " facilitator-results" : ""}`}>
     <header className="room-header"><div className="room-title"><Link href={`/${locale}`} aria-label={t("home")}><ChevronLeft /></Link><Brand /><span className="header-divider" /><div className="room-context"><strong>{snapshot.room.name}</strong><small>{t("code", { code })}</small></div></div><div className="room-actions"><button type="button" ref={mobileBacklogButtonRef} className="icon-button mobile-backlog-toggle" aria-label={t("openBacklog")} aria-expanded={mobileBacklogOpen} onClick={() => setMobileBacklogOpen(true)}><ListTodo /></button><ConnectionIndicator status={connectionStatus} /><InviteButton /><div className="room-menu-wrap"><button className="icon-button" aria-label={t("moreOptions")} aria-expanded={menuOpen} onClick={() => setMenuOpen(value => !value)}><MoreHorizontal /></button>{menuOpen && <div className="room-menu"><LanguageSelector compact /><hr /><FeedbackMenuLink locale={locale} label={t("proposeImprovement")} newTabLabel={t("opensNewTab")} onClick={() => setMenuOpen(false)} /><hr />{canFacilitate && <button onClick={() => { setMenuOpen(false); setParticipantsOpen(true); }}>{t("manageParticipants")}</button>}{isHost && <><strong>{t("transferHost")}</strong>{members.filter(member => member.id !== snapshot.me.id).map(member => <button key={member.id} onClick={() => { setMenuOpen(false); void action(() => roomApi.transferHost(snapshot.room.id, member.id)); }}>{member.avatar_key} {member.display_name}</button>)}<hr /><button className="danger" onClick={() => { if (confirm(t("closeConfirm"))) void action(async () => { await roomApi.closeRoom(snapshot.room.id); location.href = `/${locale}`; }); }}>{t("closeRoom")}</button></>}{!isHost && <button onClick={() => { if (confirm(t("leaveConfirm"))) void action(async () => { await roomApi.leaveRoom(snapshot.room.id); location.href = `/${locale}`; }); }}>{t("leaveRoom")}</button>}</div>}</div></div></header>
     {mobileBacklogOpen && <button type="button" className="mobile-backlog-backdrop" aria-label={t("closeBacklog")} onClick={closeMobileBacklog} />}
-    <div className={`room-layout ${mobileBacklogOpen ? "backlog-open" : ""}`}><TaskList canStartRound={nextRoundHasVoters} adding={addingTask} onAddingChange={changeAddingTask} onCancelAdding={cancelAddingTask} addButtonRef={addTaskButtonRef} tasks={snapshot.tasks} activeTaskId={activeTask?.id} isHost={canFacilitate} onCreate={(draft: ValidatedTaskDraft) => action(() => roomApi.createTask(snapshot.room.id, draft.title, draft.description, draft.taskUrl))} onDelete={id => void deleteTask(id)} onClear={clearBacklog} onStart={taskId => { setMobileBacklogOpen(false); startTaskRound(taskId); }} onInspect={(task, mode) => { setMobileBacklogOpen(false); inspectTask(task.id, mode); }} onReorder={taskIds => action(() => roomApi.reorderTasks(snapshot.room.id, taskIds))} onClose={closeMobileBacklog} />
-      <section className={`table-stage${hostControls ? " facilitator-stage" : ""}`}><div className="round-heading"><span>{activeRound ? t("round", { number: activeRound.round_number }) : t("tableReady")}</span><h1>{activeTask?.title ?? t("whatEstimate")}</h1>{activeTask?.description && <p><LinkedText text={activeTask.description} /></p>}</div>
-        <ParticipationModeToggle preference={snapshot.me.default_participation_mode} currentMode={activeRound ? myCurrentMode : undefined} roundStatus={activeRound?.status} changing={changingMode} onChange={mode => void changeParticipationMode(mode)} />
+    <div ref={roomLayoutRef} className={`room-layout ${mobileBacklogOpen ? "backlog-open" : ""}`}><TaskList canStartRound={nextRoundHasVoters} adding={addingTask} onAddingChange={changeAddingTask} onCancelAdding={cancelAddingTask} addButtonRef={addTaskButtonRef} tasks={snapshot.tasks} activeTaskId={activeTask?.id} isHost={canFacilitate} onCreate={(draft: ValidatedTaskDraft) => action(() => roomApi.createTask(snapshot.room.id, draft.title, draft.description, draft.taskUrl))} onDelete={id => void deleteTask(id)} onClear={clearBacklog} onStart={taskId => { setMobileBacklogOpen(false); startTaskRound(taskId); }} onInspect={(task, mode) => { setMobileBacklogOpen(false); inspectTask(task.id, mode); }} onReorder={taskIds => action(() => roomApi.reorderTasks(snapshot.room.id, taskIds))} onClose={closeMobileBacklog} />
+      <section className={`table-stage${hostControls ? " facilitator-stage" : ""}`}><div className="round-heading"><span>{activeRound ? t("round", { number: activeRound.round_number }) : t("tableReady")}</span><h1>{activeTask?.title ?? t("whatEstimate")}</h1>{activeTask?.description && <p><LinkedText text={activeTask.description} /></p>}
+        <ParticipationModeToggle preference={snapshot.me.default_participation_mode} currentMode={activeRound ? myCurrentMode : undefined} roundStatus={activeRound?.status} changing={changingMode} onChange={mode => void changeParticipationMode(mode)} /></div>
         <AnimatePresence initial={false}>
           {activeRound?.status === "revealed" && <motion.div key={activeRound.id} className="round-results-reveal" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: reducedMotion ? 0 : .5, ease: [.22, 1, .36, 1] }}>
             <RoundResults votes={currentVotes} participations={currentParticipation} />

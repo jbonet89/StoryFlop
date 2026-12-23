@@ -257,3 +257,45 @@ test("delega operaciones, protege al organizador y permite retirar y reincorpora
     await Promise.all(contexts.map(context => context.close()));
   }
 });
+
+test("mantiene selector, historial y baraja separados en móvil", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByLabel("Nombre de la sala").fill(`Layout móvil ${Date.now()}`);
+  await page.getByLabel("Tu nombre").fill("Ana");
+  await page.locator("form").getByRole("button", { name: "Crear sala" }).click();
+  await page.getByRole("button", { name: "Añadir primera tarea" }).click();
+  await page.getByLabel("Título", { exact: true }).fill("Comprobar layout");
+  await page.locator(".task-editor").getByRole("button", { name: "Añadir tarea", exact: true }).click();
+  const start = page.getByRole("button", { name: "Votar esta tarea: Comprobar layout" });
+  await expect(start).toBeVisible();
+  expect(await start.boundingBox()).toMatchObject({ width: 44, height: 44 });
+  await start.click();
+  await expect(page.locator(".felt-ring")).toContainText("0 de 1 han votado");
+  const round = page.locator(".round-heading > span");
+  const toggle = page.locator(".participation-control");
+  const title = page.locator(".round-heading > h1");
+  await expect(toggle.getByRole("button", { name: "Votante", exact: true })).toBeVisible();
+  await expect(toggle.locator("button > span").first()).toBeHidden();
+  const roundBox = (await round.boundingBox())!;
+  const toggleBox = (await toggle.boundingBox())!;
+  const titleBox = (await title.boundingBox())!;
+  expect(roundBox.x + roundBox.width).toBeLessThanOrEqual(toggleBox.x);
+  expect(toggleBox.y + toggleBox.height).toBeLessThanOrEqual(titleBox.y);
+  const layout = page.locator(".room-layout");
+  const deck = page.locator(".voting-dock");
+  const layoutBox = (await layout.boundingBox())!;
+  const deckBox = (await deck.boundingBox())!;
+  expect(layoutBox.y + layoutBox.height).toBeLessThanOrEqual(deckBox.y + 1);
+  await page.locator(".deck-cards").getByRole("button", { name: "5", exact: true }).click();
+  await page.locator(".felt").getByRole("button", { name: "Destapar cartas" }).click();
+  await page.locator(".felt").getByRole("button", { name: "Confirmar estimación" }).click();
+  await expect(page.locator(".felt-ring")).toContainText("Elige una tarea para empezar");
+  const history = page.locator(".history > summary");
+  await history.scrollIntoViewIfNeeded();
+  await history.click();
+  await expect(page.locator(".history-rounds article")).toBeVisible();
+  const summaryBox = (await history.boundingBox())!;
+  const currentDeckBox = (await deck.boundingBox())!;
+  expect(summaryBox.y + summaryBox.height).toBeLessThanOrEqual(currentDeckBox.y);
+});

@@ -278,8 +278,8 @@ label { display:block;font-size:12px;font-weight:750;margin:15px 0;color:#394540
 .panel-heading-actions .danger-icon:hover { background:#f9e8e5;color:#8f3028; }
 .task-menu-button,.vote-task-button { flex:none;width:27px;height:30px;padding:0;border:0;border-radius:7px;background:transparent;color:#88918d;display:grid;place-items:center;cursor:pointer; }
 .task-menu-button:hover,.vote-task-button:hover { background:#e7e5de;color:var(--green); }
-.task-card-actions { display:flex;align-items:center;position:relative; }
-.task-action-menu { position:absolute;right:0;top:34px;z-index:45;width:175px;padding:6px;border:1px solid var(--line);border-radius:10px;background:white;box-shadow:0 12px 28px rgba(22,39,33,.18);display:flex;flex-direction:column; }
+.task-card-actions { display:flex;align-items:center;position:relative;gap:4px; }
+.task-action-menu { position:absolute;right:0;top:calc(100% + 4px);z-index:45;width:175px;padding:6px;border:1px solid var(--line);border-radius:10px;background:white;box-shadow:0 12px 28px rgba(22,39,33,.18);display:flex;flex-direction:column; }
 .task-action-menu button { border:0;border-radius:6px;background:transparent;padding:7px 8px;text-align:left;color:var(--ink);font-size:12px;cursor:pointer;display:flex;align-items:center;gap:5px; }
 .task-action-menu button:hover:not(:disabled) { background:#f1efe9; }
 .task-action-menu button:disabled { opacity:.38;cursor:not-allowed; }
@@ -377,8 +377,10 @@ label { display:block;font-size:12px;font-weight:750;margin:15px 0;color:#394540
 /* Always-visible round actions and compact participation control */
 .task-panel { position:sticky;top:68px;align-self:start;height:calc(100dvh - 68px);overflow-y:auto;padding-bottom:24px; }
 .mobile-backlog-toggle,.mobile-backlog-close,.mobile-backlog-backdrop { display:none; }
-.vote-task-button { background:#e1ebe5;color:var(--green); }
-.vote-task-button:hover { background:var(--green)!important;color:white!important; }
+.vote-task-button { width:36px;height:36px;border-radius:10px;background:var(--green);color:white;box-shadow:0 3px 7px rgba(23,77,60,.13);transition:background .15s,transform .15s,box-shadow .15s; }
+.vote-task-button svg { transform:translateX(1px); }
+.vote-task-button:hover:not(:disabled) { background:var(--green-2);color:white;box-shadow:0 4px 10px rgba(23,77,60,.22); }
+.vote-task-button:active:not(:disabled) { transform:scale(.94); }
 
 .participation-control { position:fixed;z-index:28;top:80px;right:20px;width:auto;max-width:none;margin:0;padding:4px;display:block;border:1px solid rgba(205,202,191,.9);border-radius:12px;background:rgba(255,253,248,.96);box-shadow:0 8px 22px rgba(25,45,37,.12);backdrop-filter:blur(12px); }
 .participation-control .participation-options { padding:2px; }
@@ -409,7 +411,6 @@ label { display:block;font-size:12px;font-weight:750;margin:15px 0;color:#394540
   .mobile-backlog-backdrop { display:block;position:fixed;inset:60px 0 0;z-index:110;border:0;background:rgba(18,28,24,.38);backdrop-filter:blur(2px); }
   .room-layout .task-panel { display:none;position:fixed;z-index:120;top:60px;bottom:0;left:0;width:min(340px,88vw);height:auto;overflow-y:auto;border-right:1px solid var(--line);border-bottom:0;padding:16px 12px calc(24px + env(safe-area-inset-bottom));background:#faf8f3;box-shadow:18px 0 40px rgba(18,31,26,.2); }
   .room-layout.backlog-open .task-panel { display:block; }
-  .room-layout.backlog-open .participation-control { display:none; }
   .task-list { flex-direction:column;overflow:visible;padding-bottom:0; }
   .task-item { min-width:0;width:100%; }
   .participation-control { top:66px;right:8px; }
@@ -780,7 +781,7 @@ label { display:block;font-size:12px;font-weight:750;margin:15px 0;color:#394540
   .task-panel>.task-editor { transform-origin:top center;animation:task-editor-show-in .2s cubic-bezier(.22,1,.36,1) both; }
 }
 .no-voters-notice { margin:0 4px 12px;padding:10px 12px;border-radius:8px;background:#fff0d3;color:#704b10;font-size:11px;line-height:1.45; }
-.vote-task-button:disabled,.vote-task-button:disabled:hover { background:#e9e7e0!important;color:#777e79!important;cursor:not-allowed; }
+.vote-task-button:disabled,.vote-task-button:disabled:hover { background:#e9e7e0;color:#777e79;box-shadow:none;cursor:not-allowed; }
 .felt-recovery { display:flex;flex-direction:column;align-items:center;gap:7px;max-width:min(270px,90%); }
 .felt-recovery p { color:#f6e8ca;font-size:12px;line-height:1.4;margin:0;text-wrap:balance; }
 .felt-recovery .first-task-button { min-height:38px; }
@@ -828,3 +829,27 @@ label { display:block;font-size:12px;font-weight:750;margin:15px 0;color:#394540
   .has-host-controls.player-count-1 .seat-grid .player-seat { grid-column:1/-1; }
 }
 .facilitator-results { --voting-dock-space:0px; }
+
+/* The mobile table scrolls between the room header and the voting deck. */
+@media (max-width:760px) {
+  .room-app { height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden; }
+  .room-header { flex:none; }
+  .room-layout { flex:1;min-height:0;overflow-y:auto;overscroll-behavior-y:contain; }
+  .table-stage { flex:none;padding:14px 10px calc(18px + env(safe-area-inset-bottom)); }
+  .round-heading { min-height:0;margin-bottom:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 10px; }
+  .round-heading>span { grid-column:1;grid-row:1;justify-self:start;text-align:left;overflow-wrap:anywhere; }
+  .round-heading>h1 { grid-column:1/-1;grid-row:2;margin:0; }
+  .round-heading>p { grid-column:1/-1;grid-row:3;max-width:100%;width:100%;margin:0; }
+  .participation-control { position:relative;top:auto;right:auto;z-index:auto;grid-column:2;grid-row:1;justify-self:end;max-width:100%;width:fit-content;margin:0;padding:3px;box-shadow:0 3px 8px rgba(25,45,37,.08);backdrop-filter:none; }
+  .participation-control .participation-options button { width:42px;min-height:42px;padding:0; }
+  .participation-control .participation-options button svg { width:19px;height:19px; }
+  .participation-control .participation-options button>span { display:none; }
+  .participation-control .participation-pending { padding:5px 6px 3px;font-size:10px; }
+  .participation-control .participation-tooltip { width:1px;height:1px;inset:auto;overflow:hidden;clip-path:inset(50%);padding:0;border:0; }
+  .voting-dock { position:relative;inset:auto;flex:none;min-height:0;display:block;padding:9px 10px max(10px,env(safe-area-inset-bottom));background:#f8f6ef;border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(25,45,37,.06); }
+  .voting-dock .deck-caption { gap:8px;align-items:baseline; }
+  .voting-dock .deck-cards { padding:18px 4px 16px; }
+  .history { margin-bottom:0; }
+  .vote-task-button { width:44px;height:44px; }
+  .task-menu-button { min-width:36px;min-height:44px; }
+}
