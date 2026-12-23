@@ -21,6 +21,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .brand-tagline { margin-top:5px;color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.01em; }
 .brand-compact { display:inline-flex;gap:0; }
 .brand-compact .brand-mark { width:40px;height:40px; }
+.felt-ring>.brand-stamp { display:inline-flex;align-items:center;gap:6px;font-size:15px;font-weight:800;letter-spacing:-.03em; }
+.brand-stamp svg { display:block;width:29px;height:25px;flex:none; }
 
 /* Landing */
 .landing { min-height:100dvh;max-width:1440px;margin:auto;padding:28px clamp(24px,5vw,76px) 18px;display:flex;flex-direction:column;overflow:hidden; }

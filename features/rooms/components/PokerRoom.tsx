@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useQueryClient } from "@tanstack/react-query";
 import { ChevronLeft, ListTodo, MoreHorizontal, Plus, X } from "lucide-react";
-import { Brand } from "@/components/Brand";
+import { Brand, BrandStamp } from "@/components/Brand";
 import { LanguageSelector } from "@/components/LanguageSelector";
 import type { VoteValue } from "@/lib/constants";
 import type { ParticipationMode } from "@/lib/types";
@@ -211,7 +211,7 @@ export function PokerRoom({ snapshot, code, realtimeStatus }: { snapshot: RoomSn
             <RoundResults votes={currentVotes} participations={currentParticipation} />
           </motion.div>}
         </AnimatePresence>
-        <div ref={tableRef} className={`poker-table player-count-${Math.min(members.length, 12)} ${activeRound?.status === "revealed" ? "has-round-results" : ""}`}><div className="felt"><div className="felt-ring"><span>{activeRound?.status === "revealed" ? t("results") : activeRound ? t("votingInProgress") : t("brand")}</span>{!showCounterAsStatus && <strong>{showFirstTask ? t("firstTaskPrompt") : statusText}</strong>}{showFirstTask && <div className="first-task-actions"><button type="button" className="first-task-button" disabled={Boolean(taskFlight)} onClick={event => flyToAddTask(event.currentTarget)}><Plus size={17} />{t("addFirstTask")}</button><InviteButton /></div>}{!showFirstTask && <FeltVoteProgress members={members} participations={currentParticipation} progress={votingProgress} roundActive={Boolean(activeRound)} />}</div></div>
+        <div ref={tableRef} className={`poker-table player-count-${Math.min(members.length, 12)} ${activeRound?.status === "revealed" ? "has-round-results" : ""}`}><div className="felt"><div className="felt-ring">{activeRound ? <span>{activeRound.status === "revealed" ? t("results") : t("votingInProgress")}</span> : <BrandStamp />}{!showCounterAsStatus && <strong>{showFirstTask ? t("firstTaskPrompt") : statusText}</strong>}{showFirstTask && <div className="first-task-actions"><button type="button" className="first-task-button" disabled={Boolean(taskFlight)} onClick={event => flyToAddTask(event.currentTarget)}><Plus size={17} />{t("addFirstTask")}</button><InviteButton /></div>}{!showFirstTask && <FeltVoteProgress members={members} participations={currentParticipation} progress={votingProgress} roundActive={Boolean(activeRound)} />}</div></div>
           <div className="seat-grid">{members.slice(0, 12).map((member, index) => { const participation = currentParticipation.find(item => item.member_id === member.id); return <PlayerSeat key={member.id} member={member} position={positions[index]} compact={members.length > 8} isMe={member.id === snapshot.me.id} online={member.id === snapshot.me.id || presence.onlineIds.has(member.id)} participationMode={getMemberRoundMode(member, participation)} roundActive={Boolean(activeRound)} voted={participation?.has_voted ?? false} vote={currentVotes.find(vote => vote.member_id === member.id)} revealed={activeRound?.status === "revealed"} onReact={(emoji, scale) => void react(member.id, emoji, scale)} onEditProfile={() => setProfileOpen(true)} />; })}</div>
         </div>
         <RoundHistory rounds={snapshot.rounds} tasks={snapshot.tasks} members={snapshot.memberDirectory} participations={snapshot.participations} votes={snapshot.votes} />

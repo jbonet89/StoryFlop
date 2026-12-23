@@ -39,6 +39,23 @@ export function BrandMark({ decorative = false, className = "" }: BrandMarkProps
   );
 }
 
+export function BrandStamp() {
+  return (
+    <span className="brand-stamp">
+      <svg viewBox="0 0 52 44" aria-hidden="true" focusable="false">
+        <g fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round">
+          <path d="M14 37 8 38a4 4 0 0 1-4-3L1.5 15a4 4 0 0 1 3-4L14 10" />
+          <path d="m38 37 6 1a4 4 0 0 0 4-3l2.5-20a4 4 0 0 0-3-4L38 10" />
+          <rect x="14" y="3" width="24" height="38" rx="6" />
+        </g>
+        <path d="M21 12h11v4h-7v3h6v4h-6v7h-4z" fill="currentColor" />
+        <circle cx="31" cy="31" r="2.5" fill="currentColor" />
+      </svg>
+      {APP_NAME}
+    </span>
+  );
+}
+
 export function Brand({ compact = false, showTagline = false, className = "" }: BrandProps) {
   const t = useTranslations("Brand");
   return (
